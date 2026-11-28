@@ -1,114 +1,136 @@
 @extends('layouts.admin')
 
 @section('title', __('messages.mods.title'))
+@section('page-title', __('messages.mods.title'))
+@section('page-desc', __('messages.pages.desc.mods'))
 
 @section('content')
-<div class="container-fluid px-0">
+@php
+    $optionalFiles = $optionalMods->pluck('file')->toArray();
+    $availableMods = collect($modsData)->reject(fn ($m) => in_array($m['file'], $optionalFiles));
+@endphp
+<div class="container-fluid p-0">
     @if (session('success'))
-        <div class="alert alert-success">
-            {{ session('success') }}
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i> {{ session('success') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ __('messages.common.close') }}"></button>
         </div>
     @endif
 
-    <h2 class="mb-4 fw-bold">{{ __('messages.mods.header') }}</h2>
-
-    <div class="card shadow-sm mb-4">
-        <div class="card-body">
-            <div class="mb-4">
-                <label for="optionalMods" class="form-label">{{ __('messages.mods.select_mod') }}</label>
-                <select id="optionalMods" name="selectedMod" class="form-select" onchange="handleSelectChange()">
-                    <option value="">{{ __('messages.mods.select_placeholder') }}</option>
-                    @foreach ($optionalMods as $mod)
-                        <option value="{{ $mod->id }}" {{ old('selectedMod', $selectedModId) == $mod->id ? 'selected' : '' }}>
-                            {{ $mod->name }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div id="modDetails" class="{{ $selectedModId ? '' : 'd-none' }}">
-                <h4 class="mb-3 fw-semibold">{{ __('messages.mods.mod_details') }}</h4>
-
-                <form method="POST" action="{{ route('admin.mods.updateOptional') }}" enctype="multipart/form-data" id="modForm" onsubmit="return validateForm()">
-                    @csrf
-                    <input type="hidden" name="mod_id" id="mod_id" value="{{ $selectedModId ?? '' }}">
-
-                    <div class="row g-3 mb-3">
-                        <div class="col-md-6">
-                            <label class="form-label">{{ __('messages.mods.mod_file') }}</label>
-                            <input type="text" id="mod_file" class="form-control" readonly>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label">{{ __('messages.mods.mod_name') }}</label>
-                            <input type="text" name="optional_name" id="optional_name" class="form-control">
-                        </div>
-                    </div>
-
+    <div class="row">
+        <div class="col-xl-6 mb-4">
+            <div class="card mb-0">
+                <div class="card-header d-flex justify-content-between align-items-center gap-2">
+                    <span><i class="bi bi-pencil-square me-1"></i> {{ __('messages.pages.section.edit_optional') }}</span>
+                    <span class="nexus-badge is-primary">{{ __('messages.pages.section.optional_count', ['n' => $optionalMods->count()]) }}</span>
+                </div>
+                <div class="card-body">
                     <div class="mb-3">
-                        <label class="form-label">{{ __('messages.mods.description') }}</label>
-                        <textarea name="optional_description" id="optional_description" class="form-control" rows="3"></textarea>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">{{ __('messages.mods.current_image') }}</label><br>
-                        <img id="current_image" src="" alt="" class="rounded d-none mb-2" style="height: 64px; width: 64px; object-fit: cover;">
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">{{ __('messages.mods.new_image') }}</label>
-                        <input type="file" name="optional_image" accept="image/jpeg,image/png,image/gif" class="form-control">
-                    </div>
-
-                    <div class="form-check form-switch mb-3">
-                        <input type="checkbox" name="optional_recommended" value="1" id="optional_recommended" class="form-check-input">
-                        <label class="form-check-label" for="optional_recommended">{{ __('messages.mods.recommended') }}</label>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">{{ __('messages.mods.instance') }}</label>
-                        <select name="optional_instance" id="optional_instance" class="form-select">
-                            <option value="">{{ __('messages.mods.instance_all') }}</option>
-                            @foreach ($instances as $inst)
-                                <option value="{{ $inst['slug'] }}">{{ $inst['name'] }} ({{ $inst['slug'] }})</option>
+                        <label for="optionalMods" class="form-label">{{ __('messages.mods.select_mod') }}</label>
+                        <select id="optionalMods" name="selectedMod" class="form-select" onchange="handleSelectChange()">
+                            <option value="">{{ __('messages.mods.select_placeholder') }}</option>
+                            @foreach ($optionalMods as $mod)
+                                <option value="{{ $mod->id }}" {{ old('selectedMod', $selectedModId) == $mod->id ? 'selected' : '' }}>
+                                    {{ $mod->name }}
+                                </option>
                             @endforeach
                         </select>
-                        <small class="text-muted">{{ __('messages.mods.instance_hint') }}</small>
                     </div>
 
-                    <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-success">{{ __('messages.mods.modify') }}</button>
-                        <button type="button" id="deleteBtn" class="btn btn-outline-danger" onclick="deleteMod()">{{ __('messages.common.delete') }}</button>
-                    </div>
-                </form>
-            </div>
+                    <div id="modDetails" class="{{ $selectedModId ? '' : 'd-none' }}">
+                        <h3 class="nexus-section-title mt-4">{{ __('messages.mods.mod_details') }}</h3>
 
-            <h4 class="mt-5 mb-3 fw-semibold">{{ __('messages.mods.available_mods') }}</h4>
+                        <form method="POST" action="{{ route('admin.mods.updateOptional') }}" enctype="multipart/form-data" id="modForm" onsubmit="return validateForm()">
+                            @csrf
+                            <input type="hidden" name="mod_id" id="mod_id" value="{{ $selectedModId ?? '' }}">
 
-            <ul class="list-group">
-                @foreach ($modsData as $mod)
-                    @if (!in_array($mod['file'], $optionalMods->pluck('file')->toArray()))
-                        <li class="list-group-item d-flex justify-content-between align-items-center flex-wrap">
-                            <div class="me-auto">{{ $mod['name'] }}</div>
-                            <form method="POST" action="{{ route('admin.mods.addOptional') }}" enctype="multipart/form-data" class="ms-auto d-flex align-items-center gap-2">
-                                @csrf
-                                <input type="hidden" name="file" value="{{ $mod['file'] }}">
-                                <input type="hidden" name="name" value="{{ $mod['name'] }}">
-                                <input type="hidden" name="description" value="{{ $mod['description'] }}">
-                                <input type="hidden" name="icon" value="{{ $mod['icon'] }}">
-                                @if($instances->isNotEmpty())
-                                    <select name="instance" class="form-select form-select-sm" style="width:auto;" title="{{ __('messages.mods.instance') }}">
+                            <div class="d-flex align-items-start gap-3 mb-3">
+                                <img id="current_image" src="" alt="{{ __('messages.mods.current_image') }}" class="rounded d-none flex-shrink-0" style="height: 64px; width: 64px; object-fit: cover;">
+                                <div class="flex-grow-1 min-w-0">
+                                    <label class="form-label">{{ __('messages.mods.mod_file') }}</label>
+                                    <input type="text" id="mod_file" class="form-control" readonly>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label" for="optional_name">{{ __('messages.mods.mod_name') }}</label>
+                                <input type="text" name="optional_name" id="optional_name" class="form-control">
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label" for="optional_description">{{ __('messages.mods.description') }}</label>
+                                <textarea name="optional_description" id="optional_description" class="form-control" rows="3"></textarea>
+                            </div>
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">{{ __('messages.mods.new_image') }}</label>
+                                    <input type="file" name="optional_image" accept="image/jpeg,image/png,image/gif" class="form-control">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" for="optional_instance">{{ __('messages.mods.instance') }}</label>
+                                    <select name="optional_instance" id="optional_instance" class="form-select">
                                         <option value="">{{ __('messages.mods.instance_all') }}</option>
                                         @foreach ($instances as $inst)
-                                            <option value="{{ $inst['slug'] }}">{{ $inst['slug'] }}</option>
+                                            <option value="{{ $inst['slug'] }}">{{ $inst['name'] }} ({{ $inst['slug'] }})</option>
                                         @endforeach
                                     </select>
-                                @endif
-                                <button type="submit" class="btn btn-outline-primary btn-sm">{{ __('messages.mods.add_optional') }}</button>
-                            </form>
-                        </li>
+                                    <div class="form-text">{{ __('messages.mods.instance_hint') }}</div>
+                                </div>
+                            </div>
+
+                            <div class="form-check form-switch mb-4">
+                                <input type="checkbox" name="optional_recommended" value="1" id="optional_recommended" class="form-check-input">
+                                <label class="form-check-label" for="optional_recommended">{{ __('messages.mods.recommended') }}</label>
+                            </div>
+
+                            <div class="nexus-form-actions">
+                                <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i>{{ __('messages.mods.modify') }}</button>
+                                <button type="button" id="deleteBtn" class="btn btn-outline-danger ms-auto" onclick="deleteMod()"><i class="bi bi-trash me-1"></i>{{ __('messages.common.delete') }}</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-6 mb-4">
+            <div class="card mb-0">
+                <div class="card-header d-flex justify-content-between align-items-center gap-2">
+                    <span><i class="bi bi-box me-1"></i> {{ __('messages.mods.available_mods') }}</span>
+                    <span class="nexus-badge">{{ $availableMods->count() }}</span>
+                </div>
+                <div class="card-body p-0">
+                    <p class="small text-body-secondary px-3 pt-3 mb-2">{{ __('messages.pages.section.available_hint') }}</p>
+                    @if ($availableMods->isEmpty())
+                        <p class="text-body-secondary px-3 pb-3 mb-0">{{ __('messages.pages.section.no_available') }}</p>
+                    @else
+                    <ul class="list-group list-group-flush">
+                        @foreach ($availableMods as $mod)
+                            <li class="list-group-item bg-transparent d-flex justify-content-between align-items-center flex-wrap gap-2 px-3">
+                                <div class="me-auto min-w-0 text-break fw-semibold">{{ $mod['name'] }}</div>
+                                <form method="POST" action="{{ route('admin.mods.addOptional') }}" enctype="multipart/form-data" class="d-flex align-items-center gap-2">
+                                    @csrf
+                                    <input type="hidden" name="file" value="{{ $mod['file'] }}">
+                                    <input type="hidden" name="name" value="{{ $mod['name'] }}">
+                                    <input type="hidden" name="description" value="{{ $mod['description'] }}">
+                                    <input type="hidden" name="icon" value="{{ $mod['icon'] }}">
+                                    @if($instances->isNotEmpty())
+                                        <select name="instance" class="form-select form-select-sm" style="width:auto;" title="{{ __('messages.mods.instance') }}">
+                                            <option value="">{{ __('messages.mods.instance_all') }}</option>
+                                            @foreach ($instances as $inst)
+                                                <option value="{{ $inst['slug'] }}">{{ $inst['slug'] }}</option>
+                                            @endforeach
+                                        </select>
+                                    @endif
+                                    <button type="submit" class="btn btn-outline-primary btn-sm" title="{{ __('messages.mods.add_optional') }}"><i class="bi bi-plus-lg me-1"></i>{{ __('messages.common.add') }}</button>
+                                </form>
+                            </li>
+                        @endforeach
+                    </ul>
                     @endif
-                @endforeach
-            </ul>
+                </div>
+            </div>
         </div>
     </div>
 </div>

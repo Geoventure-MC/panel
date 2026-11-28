@@ -54,7 +54,7 @@ return [
         'theme_light' => 'Light Theme',
         'logout' => 'Logout',
     ],
-    'dashboard' => [
+    'admin_home' => [
         'title' => 'Admin Dashboard',
         'welcome' => 'Welcome to Admin Panel',
         'stats' => 'Statistics',
@@ -1127,4 +1127,34 @@ return [
         'language' => 'Language',
     ],
 
+    // Harmonised page headers (short description under the title) and section labels.
+    "pages" => [
+        "desc" => [
+            "home" => "Overview: accounts, maintenance, servers and release notes.",
+            "live" => "Online players, server status and latest achievements, refreshed every 20 s.",
+            "monitor" => "Game server availability, open incidents and Discord alerts.",
+            "stats" => "Launcher telemetry (when the player agrees): launches, players, reliability and breakdowns.",
+            "notifications" => "Messages shown in the launcher home banner. An expired announcement disappears on its own.",
+            "mods" => "Modpack mods that players can turn on or off in the launcher.",
+            "loader" => "Default Minecraft version and loader. An instance can override them on the Servers page.",
+            "general" => "Launcher features, default memory and integrations.",
+            "ui" => "Alert banner, video, startup message and launcher colour.",
+            "users" => "Accounts that can access this panel and their role.",
+            "user_form" => "Name, e-mail and password used to sign in to the panel.",
+        ],
+        "section" => [
+            "integrations" => "Integrations",
+            "integrations_hint" => "World map and Discord webhook",
+            "features_hint" => "Switches read by the launcher",
+            "technical_hint" => "Game folder and default memory",
+            "edit_optional" => "Edit an optional mod",
+            "optional_count" => ":n optional mod(s)",
+            "available_hint" => "Modpack mods not offered as optional yet",
+            "no_available" => "No modpack mod to add.",
+            "loader_hint" => "The launcher installs this loader before starting the game.",
+            "updated" => "Updated",
+            "account" => "Account",
+            "password" => "Password",
+        ],
+    ],
 ];

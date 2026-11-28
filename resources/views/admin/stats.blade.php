@@ -3,20 +3,8 @@
 @section('title', __('messages.stats.title'))
 
 @section('page-title', __('messages.stats.header'))
-
-@section('content')
-{{-- Palette Geoventure : mêmes couleurs que le launcher, le site et le mod. --}}
-<style>
-    .geo-stat { border-left: 3px solid var(--geo-accent, var(--geo-geoventure)); }
-    .geo-trend-up { color: var(--geo-geoventure); }
-    .geo-trend-down { color: var(--geo-danger-soft); }
-    .geo-heat { display: grid; grid-template-columns: 2.5rem repeat(24, 1fr); gap: 2px; }
-    .geo-heat-cell { aspect-ratio: 1; border-radius: 2px; background: rgba(74, 222, 128, .08); }
-    .geo-heat-label { font-size: .7rem; opacity: .6; display: flex; align-items: center; }
-    .geo-heat-hours { font-size: .6rem; opacity: .5; text-align: center; }
-</style>
-
-<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+@section('page-desc', __('messages.pages.desc.stats'))
+@section('page-actions')
     <div class="btn-group btn-group-sm">
         @foreach ($ranges as $range)
             <a href="{{ route('admin.stats', ['days' => $range]) }}"
@@ -28,7 +16,18 @@
     <a href="{{ route('admin.stats.export', ['days' => $days]) }}" class="btn btn-sm btn-outline-success">
         <i class="bi bi-download me-1"></i> {{ __('messages.stats.export_csv') }}
     </a>
-</div>
+@endsection
+
+@section('content')
+{{-- Palette Geoventure : mêmes couleurs que le launcher, le site et le mod. --}}
+<style>
+    .geo-trend-up { color: var(--geo-geoventure); }
+    .geo-trend-down { color: var(--geo-danger-soft); }
+    .geo-heat { display: grid; grid-template-columns: 2.5rem repeat(24, 1fr); gap: 2px; }
+    .geo-heat-cell { aspect-ratio: 1; border-radius: 2px; background: rgba(74, 222, 128, .08); }
+    .geo-heat-label { font-size: .7rem; opacity: .6; display: flex; align-items: center; }
+    .geo-heat-hours { font-size: .6rem; opacity: .5; text-align: center; }
+</style>
 
 @php
     $trend = function (?int $value) {
@@ -39,51 +38,55 @@
     };
 @endphp
 
-<div class="row">
-    <div class="col-md-6 col-xl-3 mb-4">
-        <div class="card shadow-sm border-0 h-100 geo-stat">
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+        <div class="card nexus-kpi h-100 mb-0">
             <div class="card-body">
-                <h5 class="card-title text-muted mb-2">{{ __('messages.stats.total_launches') }}</h5>
-                <h2 class="mb-0">
-                    {{ number_format($totalLaunches, 0, ',', ' ') }}{!! $trend($launchesTrend) !!}
-                </h2>
-                <small class="text-muted">{{ __('messages.stats.vs_previous') }}</small>
+                <div class="nexus-kpi-icon"><i class="bi bi-rocket-takeoff"></i></div>
+                <div class="min-w-0">
+                    <p class="nexus-kpi-label">{{ __('messages.stats.total_launches') }}</p>
+                    <p class="nexus-kpi-value">{{ number_format($totalLaunches, 0, ',', ' ') }}{!! $trend($launchesTrend) !!}</p>
+                    <div class="nexus-kpi-sub">{{ __('messages.stats.vs_previous') }}</div>
+                </div>
             </div>
         </div>
     </div>
-    <div class="col-md-6 col-xl-3 mb-4">
-        <div class="card shadow-sm border-0 h-100 geo-stat">
+    <div class="col-6 col-xl-3">
+        <div class="card nexus-kpi h-100 mb-0">
             <div class="card-body">
-                <h5 class="card-title text-muted mb-2">{{ __('messages.stats.unique_players') }}</h5>
-                <h2 class="mb-0">
-                    {{ number_format($uniquePlayers, 0, ',', ' ') }}{!! $trend($playersTrend) !!}
-                </h2>
-                <small class="text-muted">{{ __('messages.stats.launches_per_user', ['n' => $launchesPerUser]) }}</small>
+                <div class="nexus-kpi-icon"><i class="bi bi-people"></i></div>
+                <div class="min-w-0">
+                    <p class="nexus-kpi-label">{{ __('messages.stats.unique_players') }}</p>
+                    <p class="nexus-kpi-value">{{ number_format($uniquePlayers, 0, ',', ' ') }}{!! $trend($playersTrend) !!}</p>
+                    <div class="nexus-kpi-sub">{{ __('messages.stats.launches_per_user', ['n' => $launchesPerUser]) }}</div>
+                </div>
             </div>
         </div>
     </div>
-    <div class="col-md-6 col-xl-3 mb-4">
-        <div class="card shadow-sm border-0 h-100 geo-stat">
+    <div class="col-6 col-xl-3">
+        <div class="card nexus-kpi h-100 mb-0">
             <div class="card-body">
-                <h5 class="card-title text-muted mb-2">{{ __('messages.stats.retention') }}</h5>
-                <h2 class="mb-0">{{ $retentionRate }} %</h2>
-                <small class="text-muted">
-                    {{ __('messages.stats.new_vs_returning', ['new' => $newPlayers, 'back' => $returningPlayers]) }}
-                </small>
+                <div class="nexus-kpi-icon is-success"><i class="bi bi-arrow-repeat"></i></div>
+                <div class="min-w-0">
+                    <p class="nexus-kpi-label">{{ __('messages.stats.retention') }}</p>
+                    <p class="nexus-kpi-value">{{ $retentionRate }} %</p>
+                    <div class="nexus-kpi-sub">{{ __('messages.stats.new_vs_returning', ['new' => $newPlayers, 'back' => $returningPlayers]) }}</div>
+                </div>
             </div>
         </div>
     </div>
-    <div class="col-md-6 col-xl-3 mb-4">
-        <div class="card shadow-sm border-0 h-100 geo-stat">
+    <div class="col-6 col-xl-3">
+        <div class="card nexus-kpi h-100 mb-0">
             <div class="card-body">
-                <h5 class="card-title text-muted mb-2">{{ __('messages.stats.reliability') }}</h5>
-                <h2 class="mb-0">
-                    {{ $uptime === null ? '—' : $uptime.' %' }}
-                </h2>
-                <small class="text-muted">
-                    {{ __('messages.stats.error_rate', ['rate' => $errorRate, 'count' => $errorCount]) }}
-                    @if ($latency !== null) · {{ $latency }} ms @endif
-                </small>
+                <div class="nexus-kpi-icon is-success"><i class="bi bi-shield-check"></i></div>
+                <div class="min-w-0">
+                    <p class="nexus-kpi-label">{{ __('messages.stats.reliability') }}</p>
+                    <p class="nexus-kpi-value">{{ $uptime === null ? '—' : $uptime.' %' }}</p>
+                    <div class="nexus-kpi-sub">
+                        {{ __('messages.stats.error_rate', ['rate' => $errorRate, 'count' => $errorCount]) }}
+                        @if ($latency !== null) · {{ $latency }} ms @endif
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -97,12 +100,12 @@
 
 <div class="row">
     <div class="col-12 mb-4">
-        <div class="card shadow-sm border-0">
-            <div class="card-header fw-semibold">
+        <div class="card mb-0">
+            <div class="card-header">
                 <i class="bi bi-graph-up me-1"></i> {{ __('messages.stats.launches_per_day') }}
             </div>
             <div class="card-body">
-                <canvas id="dailyChart" height="90"></canvas>
+                <div class="nexus-chart"><canvas id="dailyChart"></canvas></div>
             </div>
         </div>
     </div>
@@ -111,13 +114,13 @@
 @if (!empty($playerLabels))
 <div class="row">
     <div class="col-12 mb-4">
-        <div class="card shadow-sm border-0">
-            <div class="card-header fw-semibold d-flex justify-content-between">
+        <div class="card mb-0">
+            <div class="card-header d-flex justify-content-between flex-wrap gap-1">
                 <span><i class="bi bi-people me-1"></i> {{ __('messages.stats.players_online') }}</span>
                 <span class="text-muted small">{{ __('messages.stats.peak', ['n' => $peakPlayers]) }}</span>
             </div>
             <div class="card-body">
-                <canvas id="playersChart" height="90"></canvas>
+                <div class="nexus-chart"><canvas id="playersChart"></canvas></div>
             </div>
         </div>
     </div>
@@ -127,8 +130,8 @@
 @if ($heatmapMax > 0)
 <div class="row">
     <div class="col-12 mb-4">
-        <div class="card shadow-sm border-0">
-            <div class="card-header fw-semibold">
+        <div class="card mb-0">
+            <div class="card-header">
                 <i class="bi bi-calendar3 me-1"></i> {{ __('messages.stats.heatmap') }}
             </div>
             <div class="card-body">
@@ -159,30 +162,30 @@
 
 <div class="row">
     <div class="col-lg-4 mb-4">
-        <div class="card shadow-sm border-0 h-100">
-            <div class="card-header fw-semibold">
+        <div class="card mb-0 h-100">
+            <div class="card-header">
                 <i class="bi bi-hdd-network me-1"></i> {{ __('messages.stats.by_server') }}
             </div>
-            <div class="card-body"><canvas id="serverChart" height="200"></canvas></div>
+            <div class="card-body"><div class="nexus-chart is-small"><canvas id="serverChart"></canvas></div></div>
         </div>
     </div>
     <div class="col-lg-4 mb-4">
-        <div class="card shadow-sm border-0 h-100">
-            <div class="card-header fw-semibold d-flex justify-content-between">
+        <div class="card mb-0 h-100">
+            <div class="card-header d-flex justify-content-between flex-wrap gap-1">
                 <span><i class="bi bi-tag me-1"></i> {{ __('messages.stats.by_version') }}</span>
                 @if ($topVersion)
                     <span class="text-muted small">{{ $topVersion }} · {{ $topVersionShare }} %</span>
                 @endif
             </div>
-            <div class="card-body"><canvas id="versionChart" height="200"></canvas></div>
+            <div class="card-body"><div class="nexus-chart is-small"><canvas id="versionChart"></canvas></div></div>
         </div>
     </div>
     <div class="col-lg-4 mb-4">
-        <div class="card shadow-sm border-0 h-100">
-            <div class="card-header fw-semibold">
+        <div class="card mb-0 h-100">
+            <div class="card-header">
                 <i class="bi bi-display me-1"></i> {{ __('messages.stats.by_os') }}
             </div>
-            <div class="card-body"><canvas id="osChart" height="200"></canvas></div>
+            <div class="card-body"><div class="nexus-chart is-small"><canvas id="osChart"></canvas></div></div>
         </div>
     </div>
 </div>
@@ -190,8 +193,8 @@
 @if (!empty($crashCauses))
 <div class="row">
     <div class="col-12 mb-4">
-        <div class="card shadow-sm border-0">
-            <div class="card-header fw-semibold">
+        <div class="card mb-0">
+            <div class="card-header">
                 <i class="bi bi-bug me-1"></i> {{ __('messages.stats.crash_causes') }}
             </div>
             <div class="card-body">
@@ -210,11 +213,11 @@
 @if (!empty($eventLabels))
 <div class="row">
     <div class="col-12 mb-4">
-        <div class="card shadow-sm border-0">
-            <div class="card-header fw-semibold">
+        <div class="card mb-0">
+            <div class="card-header">
                 <i class="bi bi-activity me-1"></i> {{ __('messages.stats.by_event') }}
             </div>
-            <div class="card-body"><canvas id="eventChart" height="70"></canvas></div>
+            <div class="card-body"><div class="nexus-chart is-small"><canvas id="eventChart"></canvas></div></div>
         </div>
     </div>
 </div>

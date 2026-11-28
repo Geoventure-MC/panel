@@ -3,6 +3,13 @@
 @section('title', __('messages.monitor.title'))
 
 @section('page-title', __('messages.monitor.header'))
+@section('page-desc', __('messages.pages.desc.monitor'))
+@section('page-actions')
+    <form action="{{ route('admin.monitor.test') }}" method="POST">
+        @csrf
+        <button type="submit" class="btn btn-outline-secondary" id="monitor-test"><i class="bi bi-send me-1"></i> {{ __('messages.monitor.send_test') }}</button>
+    </form>
+@endsection
 
 @section('content')
 @if(session('success'))
@@ -26,24 +33,24 @@
     $pctClass = fn ($v) => $v === null ? 'text-muted' : ($v >= 99 ? 'text-success' : ($v >= 95 ? 'text-warning' : 'text-danger'));
 @endphp
 
-<div class="alert alert-light border small py-2" id="monitor-cron">
+<div class="alert alert-light border-0 small py-2" id="monitor-cron">
     <i class="bi bi-clock me-1"></i> {{ __('messages.monitor.cron_hint') }}
 </div>
 
-<h5 class="mb-3"><i class="bi bi-hdd-network me-1"></i> {{ __('messages.monitor.current_state') }}</h5>
+<h2 class="nexus-section-title"><i class="bi bi-hdd-network me-1"></i> {{ __('messages.monitor.current_state') }}</h2>
 <div class="row" id="monitor-servers">
     @forelse($servers as $srv)
         @php $last = $srv['last']; $on = $last && $last->online; @endphp
         <div class="col-12 mb-4" data-server="{{ $srv['key'] }}">
-            <div class="card shadow-sm border-0">
+            <div class="card nexus-inst-card mb-0" style="--inst: {{ ! $last ? '#94a3b8' : ($on ? '#4ade80' : '#f87171') }}">
                 <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-                    <span class="fw-semibold">{{ $srv['name'] }} <small class="text-muted">({{ $srv['key'] }})</small></span>
+                    <span class="fw-semibold">{{ $srv['name'] }} <code class="small fw-normal">{{ $srv['key'] }}</code></span>
                     @if(! $last)
-                        <span class="badge bg-secondary">{{ __('messages.monitor.unknown') }}</span>
+                        <span class="nexus-badge has-dot">{{ __('messages.monitor.unknown') }}</span>
                     @elseif($on)
-                        <span class="badge bg-success">{{ __('messages.monitor.online') }}</span>
+                        <span class="nexus-badge has-dot is-success">{{ __('messages.monitor.online') }}</span>
                     @else
-                        <span class="badge bg-danger">{{ __('messages.monitor.offline') }}</span>
+                        <span class="nexus-badge has-dot is-danger">{{ __('messages.monitor.offline') }}</span>
                     @endif
                 </div>
                 <div class="card-body">
@@ -68,7 +75,7 @@
                     </div>
                     <div class="small text-muted mb-1">{{ __('messages.monitor.chart') }}</div>
                     @if(count($srv['series']['labels']))
-                        <div style="position:relative;height:220px"><canvas class="monitor-chart" id="chart-{{ $loop->index }}"></canvas></div>
+                        <div class="nexus-chart is-small"><canvas class="monitor-chart" id="chart-{{ $loop->index }}"></canvas></div>
                     @else
                         <div class="text-muted small">{{ __('messages.monitor.no_data') }}</div>
                     @endif
@@ -82,7 +89,7 @@
 
 <div class="row">
     <div class="col-lg-7 mb-4">
-        <div class="card shadow-sm border-0">
+        <div class="card mb-0">
             <div class="card-header fw-semibold"><i class="bi bi-exclamation-octagon me-1"></i> {{ __('messages.monitor.incidents') }}</div>
             <div class="card-body p-0">
                 @if($incidents->isEmpty())
@@ -102,7 +109,7 @@
                                 <td>{{ __('messages.monitor.type_' . $i->type) }}</td>
                                 <td>{{ $i->started_at->format('d/m/Y H:i') }}</td>
                                 <td>{{ \App\Services\ServerMonitor::formatDuration($i->durationMinutes()) }}</td>
-                                <td>@if($i->resolved_at)<span class="badge bg-success">{{ __('messages.monitor.resolved') }}</span>@else<span class="badge bg-danger">{{ __('messages.monitor.ongoing') }}</span>@endif</td>
+                                <td>@if($i->resolved_at)<span class="nexus-badge is-success">{{ __('messages.monitor.resolved') }}</span>@else<span class="nexus-badge has-dot is-danger">{{ __('messages.monitor.ongoing') }}</span>@endif</td>
                             </tr>
                         @endforeach
                         </tbody>
@@ -114,7 +121,7 @@
     </div>
 
     <div class="col-lg-5 mb-4">
-        <div class="card shadow-sm border-0">
+        <div class="card mb-0">
             <div class="card-header fw-semibold"><i class="bi bi-sliders me-1"></i> {{ __('messages.monitor.settings') }}</div>
             <div class="card-body">
                 <form action="{{ route('admin.monitor.update') }}" method="POST" id="monitor-settings">
@@ -123,6 +130,7 @@
                         <input class="form-check-input" type="checkbox" name="enabled" value="1" id="mon-enabled" {{ old('enabled', $settings->enabled) ? 'checked' : '' }}>
                         <label class="form-check-label" for="mon-enabled">{{ __('messages.monitor.enabled') }}</label>
                     </div>
+                    <div class="row g-3 mb-3">
                     @foreach([
                         ['offline_after_minutes', 'offline_after', 1, 120],
                         ['latency_threshold_ms', 'latency_threshold', 100, 10000],
@@ -130,22 +138,18 @@
                         ['empty_after_minutes', 'empty_after', 0, 1440],
                         ['reminder_minutes', 'reminder', 5, 1440],
                     ] as [$field, $label, $min, $max])
-                        <div class="mb-3">
+                        <div class="col-sm-6">
                             <label class="form-label" for="mon-{{ $field }}">{{ __('messages.monitor.' . $label) }}</label>
                             <input type="number" class="form-control" id="mon-{{ $field }}" name="{{ $field }}" min="{{ $min }}" max="{{ $max }}" value="{{ old($field, $settings->$field) }}" required>
                         </div>
                     @endforeach
+                    </div>
                     <div class="mb-3">
                         <label class="form-label" for="mon-webhook_url">{{ __('messages.monitor.webhook') }}</label>
                         <input type="url" class="form-control" id="mon-webhook_url" name="webhook_url" maxlength="500" value="{{ old('webhook_url', $settings->webhook_url) }}" placeholder="https://discord.com/api/webhooks/…">
                         <div class="form-text">{{ __('messages.monitor.webhook_hint') }}</div>
                     </div>
                     <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i> {{ __('messages.monitor.save') }}</button>
-                </form>
-                <hr>
-                <form action="{{ route('admin.monitor.test') }}" method="POST">
-                    @csrf
-                    <button type="submit" class="btn btn-outline-secondary" id="monitor-test"><i class="bi bi-send me-1"></i> {{ __('messages.monitor.send_test') }}</button>
                 </form>
             </div>
         </div>

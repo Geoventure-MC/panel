@@ -6,17 +6,19 @@
 
 @section('title', __('messages.server.title'))
 
+@section('page-title', __('messages.server.list_title'))
+@section('page-desc', __('messages.server.instances_hint'))
+@section('page-actions')
+    <form method="POST" action="{{ route('admin.server.sync') }}" class="d-inline">
+        @csrf
+        <button type="submit" class="btn btn-outline-primary">
+            <i class="bi bi-arrow-repeat me-1"></i> {{ __('messages.server.sync_btn') }}
+        </button>
+    </form>
+@endsection
+
 @section('content')
     <div class="container-fluid p-0">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h2 class="fw-bold mb-0">{{ __('messages.server.list_title') }}</h2>
-            <form method="POST" action="{{ route('admin.server.sync') }}" class="d-inline">
-                @csrf
-                <button type="submit" class="btn btn-outline-primary">
-                    <i class="bi bi-arrow-repeat me-1"></i> {{ __('messages.server.sync_btn') }}
-                </button>
-            </form>
-        </div>
 
         @if(session('success'))
             <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -45,10 +47,7 @@
                 <i class="bi bi-info-circle me-2"></i> {{ __('messages.server.config_error') }}
             </div>
         @endif
-            <div class="d-flex align-items-center justify-content-between mb-3">
-                <h5 class="fw-bold mb-0">{{ __('messages.server.instances_title') }}</h5>
-                <span class="text-muted small">{{ __('messages.server.instances_hint') }}</span>
-            </div>
+            <h2 class="nexus-section-title">{{ __('messages.server.instances_title') }}</h2>
             @if(empty($servers))
                 <div class="alert alert-info d-flex align-items-center">
                     <i class="bi bi-info-circle me-2"></i> {{ __('messages.server.no_servers') }}

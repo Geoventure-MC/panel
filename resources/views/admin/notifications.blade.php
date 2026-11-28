@@ -3,6 +3,7 @@
 @section('title', __('messages.notifications.title'))
 
 @section('page-title', __('messages.notifications.header'))
+@section('page-desc', __('messages.pages.desc.notifications'))
 
 @section('content')
 @if(session('success'))
@@ -14,9 +15,9 @@
 
 <div class="row">
     {{-- Formulaire d'ajout --}}
-    <div class="col-md-5 mb-4">
-        <div class="card shadow-sm border-0">
-            <div class="card-header fw-semibold">
+    <div class="col-lg-5 mb-4">
+        <div class="card mb-0">
+            <div class="card-header">
                 <i class="bi bi-plus-circle me-1"></i> {{ __('messages.notifications.add') }}
             </div>
             <div class="card-body">
@@ -74,56 +75,58 @@
     </div>
 
     {{-- Liste des annonces --}}
-    <div class="col-md-7 mb-4">
-        <div class="card shadow-sm border-0">
-            <div class="card-header fw-semibold">
-                <i class="bi bi-megaphone me-1"></i> {{ __('messages.notifications.list') }}
+    <div class="col-lg-7 mb-4">
+        <div class="card mb-0">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-megaphone me-1"></i> {{ __('messages.notifications.list') }}</span>
+                <span class="nexus-badge">{{ $notifications->count() }}</span>
             </div>
             <div class="card-body p-0">
                 @if($notifications->isEmpty())
-                    <p class="text-muted p-3 mb-0">{{ __('messages.notifications.none') }}</p>
+                    <p class="text-body-secondary p-4 mb-0 text-center"><i class="bi bi-megaphone d-block fs-3 mb-1 opacity-50"></i>{{ __('messages.notifications.none') }}</p>
                 @else
                     <div class="table-responsive">
                         <table class="table table-hover align-middle mb-0">
-                            <thead class="table-light">
+                            <thead>
                                 <tr>
                                     <th>{{ __('messages.common.status') }}</th>
-                                    <th>{{ __('messages.notifications.type') }}</th>
                                     <th>{{ __('messages.notifications.message') }}</th>
-                                    <th>{{ __('messages.notifications.expires_at') }}</th>
-                                    <th>{{ __('messages.common.actions') }}</th>
+                                    <th class="text-end">{{ __('messages.common.actions') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 @foreach($notifications as $notif)
                                 <tr>
                                     <td>
+                                        <div class="d-flex flex-column align-items-start gap-1">
                                         @if($notif->active)
-                                            <span class="badge bg-success">{{ __('messages.common.enabled') }}</span>
+                                            <span class="nexus-badge has-dot is-success">{{ __('messages.common.enabled') }}</span>
                                         @else
-                                            <span class="badge bg-secondary">{{ __('messages.common.disabled') }}</span>
+                                            <span class="nexus-badge has-dot">{{ __('messages.common.disabled') }}</span>
                                         @endif
-                                    </td>
-                                    <td>
                                         @switch($notif->type)
                                             @case('warning')
-                                                <span class="badge bg-warning text-dark">⚠️ warning</span>
+                                                <span class="nexus-badge is-warning">⚠️ warning</span>
                                                 @break
                                             @case('maintenance')
-                                                <span class="badge bg-dark">🔧 maintenance</span>
+                                                <span class="nexus-badge is-dark">🔧 maintenance</span>
                                                 @break
                                             @case('event')
-                                                <span class="badge" style="background:#8b5cf6">🎉 event</span>
+                                                <span class="nexus-badge is-event">🎉 event</span>
                                                 @break
                                             @default
-                                                <span class="badge bg-info text-dark">ℹ️ info</span>
+                                                <span class="nexus-badge is-info">ℹ️ info</span>
                                         @endswitch
+                                        </div>
                                     </td>
-                                    <td class="text-truncate" style="max-width:180px" title="{{ $notif->message }}">{{ $notif->message }}</td>
-                                    <td class="text-muted small">
-                                        {{ $notif->expires_at ? $notif->expires_at->format('d/m/Y H:i') : '—' }}
+                                    <td style="min-width: 8rem">
+                                        <div class="text-break" title="{{ $notif->message }}">{{ $notif->message }}</div>
+                                        <div class="small text-body-secondary mt-1">
+                                            <i class="bi bi-hourglass-split me-1"></i>{{ __('messages.notifications.expires_at') }} : {{ $notif->expires_at ? $notif->expires_at->format('d/m/Y H:i') : '—' }}
+                                        </div>
                                     </td>
-                                    <td>
+                                    <td class="text-end">
+                                        <div class="nexus-actions">
                                         <form action="{{ route('admin.notifications.toggle', $notif) }}" method="POST" class="d-inline">
                                             @csrf @method('PATCH')
                                             <button type="submit" class="btn btn-sm {{ $notif->active ? 'btn-outline-secondary' : 'btn-outline-success' }}"
@@ -138,6 +141,7 @@
                                                 <i class="bi bi-trash"></i>
                                             </button>
                                         </form>
+                                        </div>
                                     </td>
                                 </tr>
                                 @endforeach

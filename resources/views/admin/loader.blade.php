@@ -2,9 +2,10 @@
 
 @section('title', __('messages.loader.title'))
 @section('page-title', __('messages.loader.title'))
+@section('page-desc', __('messages.pages.desc.loader'))
 
 @section('content')
-    <div class="container-fluid px-4 py-3">
+    <div class="container-fluid p-0">
         @if (session('success'))
             <div class="alert alert-success alert-dismissible fade show" role="alert">
                 {{ session('success') }}
@@ -23,29 +24,35 @@
             </div>
         @endif
 
-        <div class="card shadow-sm border-0">
+        <div class="card" style="max-width: 48rem">
+            <div class="card-header"><i class="bi bi-cloud-arrow-down me-1"></i> {{ __('messages.sidebar.loader') }}
+                <div class="small fw-normal text-body-secondary">{{ __('messages.pages.section.loader_hint') }}</div>
+            </div>
             <div class="card-body">
                 <form method="POST" action="{{ route('admin.loader.update') }}">
                     @csrf
 
-                    <div class="mb-3">
+                    <div class="row g-3 mb-3">
+                    <div class="col-md-6">
                         <label for="minecraft_version"
-                            class="form-label fw-semibold">{{ __('messages.loader.minecraft_version') }}</label>
+                            class="form-label">{{ __('messages.loader.minecraft_version') }}</label>
                         <input type="text" class="form-control" id="minecraft_version" name="minecraft_version"
                             placeholder="ex: 1.20.1" value="{{ old('minecraft_version', $row->minecraft_version ?? '') }}">
                     </div>
-
-                    <div class="form-check form-switch mb-3">
+                    <div class="col-md-6 d-flex align-items-end">
+                    <div class="form-check form-switch mb-2">
                         <input type="hidden" name="loader_activation" value="0">
                         <input type="checkbox" class="form-check-input" id="loader-activation" name="loader_activation"
                             value="1" {{ ($row->loader_activation ?? false) ? 'checked' : '' }}>
                         <label class="form-check-label"
                             for="loader-activation">{{ __('messages.loader.enable_loader') }}</label>
                     </div>
+                    </div>
+                    </div>
 
                     <div class="mb-3">
                         <label for="loader-type"
-                            class="form-label fw-semibold">{{ __('messages.loader.loader_type') }}</label>
+                            class="form-label">{{ __('messages.loader.loader_type') }}</label>
                         <select class="form-select" id="loader-type" name="loader_type">
                             @foreach (['forge', 'fabric', 'legacyfabric', 'neoForge', 'quilt'] as $type)
                                 <option value="{{ $type }}" {{ (isset($row) && $row->loader_type === $type) ? 'selected' : '' }}>
@@ -57,14 +64,14 @@
 
                     <div class="mb-4">
                         <label for="loader-build-version"
-                            class="form-label fw-semibold">{{ __('messages.loader.build_version') }}</label>
+                            class="form-label">{{ __('messages.loader.build_version') }}</label>
                         <select class="form-select" id="loader-build-version" name="loader_forge_version"></select>
                         <input type="text" class="form-control d-none" id="loader-build-version-input"
                             name="loader_build_version"
                             value="{{ old('loader_build_version', $row->loader_build_version ?? '') }}">
                     </div>
 
-                    <button type="submit" class="btn btn-primary btn-sm rounded-2">{{ __('messages.common.save') }}</button>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i>{{ __('messages.common.save') }}</button>
                 </form>
             </div>
         </div>

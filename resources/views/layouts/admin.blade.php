@@ -191,15 +191,21 @@
 
         <main class="content">
             <div class="container-fluid">
-                <h1 class="mt-4">@yield('page-title')</h1>
+                {{-- En-tête commun : titre, courte description (page-desc) et actions à droite (page-actions). --}}
+                @hasSection('page-title')
+                    <div class="nexus-page-head">
+                        <div class="min-w-0">
+                            <h1 class="nexus-page-title">@yield('page-title')</h1>
+                            @hasSection('page-desc')<p class="nexus-page-desc">@yield('page-desc')</p>@endif
+                        </div>
+                        @hasSection('page-actions')<div class="nexus-page-actions">@yield('page-actions')</div>@endif
+                    </div>
+                @endif
                 @yield('content')
             </div>
         </main>
-        <footer class="bg-body-secondary py-4 mt-4">
-                <div class="text-center">
-                    <p class="mb-0">{{ __('messages.dashboard.copy_rights') }}</p>
-                </div>
-            </div>
+        <footer class="nexus-footer py-3 text-center">
+            <p class="mb-0">{{ __('messages.admin_home.copy_rights') }}</p>
         </footer>
     </div>
 </div>
@@ -262,6 +268,12 @@
             bootstrap.Tooltip.getInstance(themeToggle).hide();
         });
     });
+
+    // Un champ invalide dans une section repliée : on ouvre la section pour que le navigateur puisse le montrer.
+    document.addEventListener('invalid', function (e) {
+        const section = e.target.closest && e.target.closest('details');
+        if (section && !section.open) section.open = true;
+    }, true);
 </script>
 @yield('scripts')
 @stack('scripts')

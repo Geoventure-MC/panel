@@ -54,7 +54,7 @@ return [
         'theme_light' => 'Thème clair',
         'logout' => 'Déconnexion',
     ],
-    'dashboard' => [
+    'admin_home' => [
         'title' => 'Tableau de bord Admin',
         'welcome' => 'Bienvenue sur le Panel Admin',
         'stats' => 'Statistiques',
@@ -1127,4 +1127,34 @@ return [
         'language' => 'Langue',
     ],
 
+    // En-têtes de page harmonisés (description courte sous le titre) et intitulés de sections.
+    "pages" => [
+        "desc" => [
+            "home" => "Vue d'ensemble : comptes, maintenance, serveurs et notes de version.",
+            "live" => "Joueurs connectés, état des serveurs et derniers succès, rafraîchis toutes les 20 s.",
+            "monitor" => "Disponibilité des serveurs de jeu, incidents ouverts et alertes Discord.",
+            "stats" => "Télémétrie du launcher (si le joueur l'accepte) : lancements, joueurs, fiabilité et répartitions.",
+            "notifications" => "Messages du bandeau d'accueil du launcher. Une annonce expirée disparaît d'elle-même.",
+            "mods" => "Mods du modpack que les joueurs peuvent activer ou désactiver dans le launcher.",
+            "loader" => "Version de Minecraft et loader par défaut. Une instance peut les remplacer depuis la page Serveurs.",
+            "general" => "Fonctionnalités du launcher, mémoire par défaut et intégrations.",
+            "ui" => "Bandeau d'alerte, vidéo, message de démarrage et couleur du launcher.",
+            "users" => "Comptes qui ont accès à ce panel et leur rôle.",
+            "user_form" => "Nom, e-mail et mot de passe de connexion au panel.",
+        ],
+        "section" => [
+            "integrations" => "Intégrations",
+            "integrations_hint" => "Carte du monde et webhook Discord",
+            "features_hint" => "Interrupteurs lus par le launcher",
+            "technical_hint" => "Dossier de jeu et mémoire par défaut",
+            "edit_optional" => "Modifier un mod optionnel",
+            "optional_count" => ":n mod(s) optionnel(s)",
+            "available_hint" => "Mods du modpack pas encore proposés en option",
+            "no_available" => "Aucun mod du modpack à ajouter.",
+            "loader_hint" => "Le launcher installe ce loader avant de lancer le jeu.",
+            "updated" => "Mis à jour",
+            "account" => "Compte",
+            "password" => "Mot de passe",
+        ],
+    ],
 ];
