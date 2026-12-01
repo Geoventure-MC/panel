@@ -2,14 +2,11 @@
 
 # 🖥️ Geoventure Panel
 
-**Le panel d'administration de l'écosystème Geoventure-MC**
+**Panel d'administration Laravel du Nexus Launcher (`launcher.geoventure.fr`)** — modpacks Stable/Test, télémétrie et API MCP.
 
-Crée tes comptes joueurs, gère tes serveurs, tes mods, ta whitelist et toute la
-configuration de ton launcher — depuis une seule interface web.
+![Version](https://img.shields.io/badge/Version-1.29.0-f59e0b?style=flat-square) ![PHP](https://img.shields.io/badge/PHP-8.2-777BB4?style=flat-square&logo=php&logoColor=white) ![Laravel](https://img.shields.io/badge/Laravel-11-FF2D20?style=flat-square&logo=laravel&logoColor=white) ![Bootstrap](https://img.shields.io/badge/Bootstrap-5-7952B3?style=flat-square&logo=bootstrap&logoColor=white)
 
-![PHP](https://img.shields.io/badge/PHP-8.2-777BB4?logo=php&logoColor=white)
-![Laravel](https://img.shields.io/badge/Laravel-11-FF2D20?logo=laravel&logoColor=white)
-![Bootstrap](https://img.shields.io/badge/Bootstrap-5-7952B3?logo=bootstrap&logoColor=white)
+[Site](https://geoventure.fr) · [Rejoindre](https://geoventure.fr/join) · [Wiki](https://geoventure.fr/guide) · [Discord](https://discord.gg/GYc4rpSfgy)
 
 </div>
 
