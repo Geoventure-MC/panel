@@ -44,15 +44,20 @@ class ApiController extends Controller
         $gameVersion = ($instance && $instance->minecraft_version)
             ? $instance->minecraft_version
             : (($loader && $loader->minecraft_version) ? $loader->minecraft_version : "1.20.1");
-        $loaderType = ($instance && $instance->loader_type)
-            ? $instance->loader_type
-            : (($loader && $loader->loader_type) ? $loader->loader_type : "forge");
-        $loaderBuild = ($instance && $instance->loader_build_version)
-            ? $instance->loader_build_version
-            : (($loader && $loader->loader_build_version) ? $loader->loader_build_version : "1.20.1-47.4.20");
         $loaderEnable = ($instance && $instance->loader_activation !== null)
             ? (bool) $instance->loader_activation
             : ($loader ? (bool) $loader->loader_activation : true);
+        if (!$loaderEnable) {
+            $loaderType = "vanilla";
+            $loaderBuild = "";
+        } else {
+            $loaderType = ($instance && $instance->loader_type)
+                ? $instance->loader_type
+                : (($loader && $loader->loader_type) ? $loader->loader_type : "forge");
+            $loaderBuild = ($instance && $instance->loader_build_version)
+                ? $instance->loader_build_version
+                : (($loader && $loader->loader_build_version) ? $loader->loader_build_version : "1.20.1-47.4.20");
+        }
         $ignored = OptionsIgnore::pluck('folder_name')->toArray();
         $whitelist = OptionsWhitelist::pluck('users')->toArray();
         $whitelistRoles = OptionsWhitelistRole::pluck('role')->toArray();
@@ -93,10 +98,16 @@ class ApiController extends Controller
                 "port" => $server ? ($channel === 'test' && !empty($server->test_port) ? $server->test_port : $server->server_port) : 25566
             ],
             // Liste complète des serveurs : permet à UN seul panel d'alimenter
-            // les 3 serveurs du launcher (Geoventure, Elandor, Pokeland...).
-            "servers" => $allServers->map(function ($s) use ($azuriomSites, $primaryAzuriom, $general) {
+            // toutes les instances du launcher (Geoventure, Elandor, Pokeland...).
+            "servers" => $allServers->map(function ($s) use ($azuriomSites, $primaryAzuriom, $general, $loader) {
+                $sMc = $s->minecraft_version ?: ($loader?->minecraft_version ?: "1.20.1");
+                $sEnable = $s->loader_activation !== null
+                    ? (bool) $s->loader_activation
+                    : ($loader ? (bool) $loader->loader_activation : true);
+                $sType = $sEnable ? ($s->loader_type ?: ($loader?->loader_type ?: "forge")) : "vanilla";
+                $sBuild = $sEnable ? ($s->loader_build_version ?: ($loader?->loader_build_version ?: "")) : "";
                 return [
-                    "id"         => $s->instance_slug ?: $s->server_id,
+                    "id"         => $s->instance_slug ?: (string) $s->server_id,
                     "server_id"  => $s->server_id,
                     "name"       => $s->server_name,
                     "ip"         => $s->server_ip,
@@ -106,6 +117,12 @@ class ApiController extends Controller
                     "theme_color" => $s->theme_color ?: null,
                     "is_default" => (bool) $s->is_default,
                     "channel" => $s->channel ?: "stable",
+                    "minecraft_version" => $sMc,
+                    "loader" => [
+                        "type" => $sType,
+                        "build" => $sBuild,
+                        "enable" => $sEnable,
+                    ],
                     "test_ip" => $s->test_ip ?: $s->server_ip,
                     "test_port" => (int) ($s->test_port ?: $s->server_port),
                     "allowed_roles" => $s->allowed_roles_list,

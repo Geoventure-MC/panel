@@ -2,12 +2,15 @@
 
 @section('title', __('messages.mods.title'))
 @section('page-title', __('messages.mods.title'))
-@section('page-desc', __('messages.pages.desc.mods'))
+@section('page-desc', 'Consultez les mods présents dans chaque instance et définissez ceux qui sont optionnels dans le launcher.')
 
 @section('content')
 @php
-    $optionalFiles = $optionalMods->pluck('file')->toArray();
-    $availableMods = collect($modsData)->reject(fn ($m) => in_array($m['file'], $optionalFiles));
+    $optionalFiles = $optionalMods
+        ->filter(fn ($m) => empty($activeTarget['slug']) || empty($m->instance) || $m->instance === $activeTarget['slug'])
+        ->pluck('file')
+        ->toArray();
+    $availableMods = collect($modsData)->reject(fn ($m) => in_array($m['file'], $optionalFiles, true));
 @endphp
 <div class="container-fluid p-0">
     @if (session('success'))
@@ -16,6 +19,40 @@
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ __('messages.common.close') }}"></button>
         </div>
     @endif
+
+    @if (session('error'))
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i> {{ session('error') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ __('messages.common.close') }}"></button>
+        </div>
+    @endif
+
+    {{-- Sélecteur multi-instance / canal --}}
+    <div class="card mb-4">
+        <div class="card-body py-3">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                <div class="small text-body-secondary">
+                    <i class="bi bi-folder2-open me-1"></i> Dossier modpack affiché : <code>{{ $activeTarget['folder'] }}</code>
+                </div>
+                <a href="{{ route('admin.file-manager') }}" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-folder-plus me-1"></i>Gestionnaire de fichiers
+                </a>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                @foreach ($targets as $target)
+                    @php $isActive = $target['key'] === $activeTarget['key']; @endphp
+                    <a href="{{ route('admin.mods', ['instance' => $target['key']]) }}"
+                       class="btn btn-sm {{ $isActive ? 'btn-primary' : 'btn-outline-secondary' }} d-inline-flex align-items-center gap-2">
+                        <span class="rounded-circle d-inline-block" style="width:8px;height:8px;background:{{ $target['color'] }};"></span>
+                        <span>{{ $target['label'] }}</span>
+                        <span class="badge {{ $isActive ? 'bg-white text-primary' : 'bg-secondary-subtle text-body' }}">
+                            {{ $target['count'] }}
+                        </span>
+                    </a>
+                @endforeach
+            </div>
+        </div>
+    </div>
 
     <div class="row">
         <div class="col-xl-6 mb-4">
@@ -31,7 +68,7 @@
                             <option value="">{{ __('messages.mods.select_placeholder') }}</option>
                             @foreach ($optionalMods as $mod)
                                 <option value="{{ $mod->id }}" {{ old('selectedMod', $selectedModId) == $mod->id ? 'selected' : '' }}>
-                                    {{ $mod->name }}
+                                    {{ $mod->name }} [{{ $mod->instance ?: 'Toutes les instances' }}]
                                 </option>
                             @endforeach
                         </select>
@@ -65,7 +102,7 @@
                             <div class="row g-3 mb-3">
                                 <div class="col-md-6">
                                     <label class="form-label">{{ __('messages.mods.new_image') }}</label>
-                                    <input type="file" name="optional_image" accept="image/jpeg,image/png,image/gif" class="form-control">
+                                    <input type="file" name="optional_image" accept="image/jpeg,image/png,image/webp" class="form-control">
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label" for="optional_instance">{{ __('messages.mods.instance') }}</label>
@@ -97,37 +134,55 @@
         <div class="col-xl-6 mb-4">
             <div class="card mb-0">
                 <div class="card-header d-flex justify-content-between align-items-center gap-2">
-                    <span><i class="bi bi-box me-1"></i> {{ __('messages.mods.available_mods') }}</span>
+                    <span><i class="bi bi-box me-1"></i> {{ $activeTarget['label'] }}</span>
                     <span class="nexus-badge">{{ $availableMods->count() }}</span>
                 </div>
                 <div class="card-body p-0">
-                    <p class="small text-body-secondary px-3 pt-3 mb-2">{{ __('messages.pages.section.available_hint') }}</p>
-                    @if ($availableMods->isEmpty())
-                        <p class="text-body-secondary px-3 pb-3 mb-0">{{ __('messages.pages.section.no_available') }}</p>
+                    @if (!$activeTarget['exists'])
+                        <div class="p-3">
+                            <div class="alert alert-warning small mb-0">
+                                <i class="bi bi-folder-x me-1"></i>
+                                Le dossier <code>{{ $activeTarget['folder'] }}</code> n'existe pas encore.
+                                <a href="{{ route('admin.server') }}" class="alert-link">Initialisez-le depuis la page Serveurs</a>
+                                ou créez-le dans le Gestionnaire de fichiers.
+                            </div>
+                        </div>
+                    @elseif ($availableMods->isEmpty())
+                        <p class="text-body-secondary p-3 mb-0">{{ __('messages.pages.section.no_available') }}</p>
                     @else
-                    <ul class="list-group list-group-flush">
-                        @foreach ($availableMods as $mod)
-                            <li class="list-group-item bg-transparent d-flex justify-content-between align-items-center flex-wrap gap-2 px-3">
-                                <div class="me-auto min-w-0 text-break fw-semibold">{{ $mod['name'] }}</div>
-                                <form method="POST" action="{{ route('admin.mods.addOptional') }}" enctype="multipart/form-data" class="d-flex align-items-center gap-2">
-                                    @csrf
-                                    <input type="hidden" name="file" value="{{ $mod['file'] }}">
-                                    <input type="hidden" name="name" value="{{ $mod['name'] }}">
-                                    <input type="hidden" name="description" value="{{ $mod['description'] }}">
-                                    <input type="hidden" name="icon" value="{{ $mod['icon'] }}">
-                                    @if($instances->isNotEmpty())
-                                        <select name="instance" class="form-select form-select-sm" style="width:auto;" title="{{ __('messages.mods.instance') }}">
-                                            <option value="">{{ __('messages.mods.instance_all') }}</option>
-                                            @foreach ($instances as $inst)
-                                                <option value="{{ $inst['slug'] }}">{{ $inst['slug'] }}</option>
-                                            @endforeach
-                                        </select>
-                                    @endif
-                                    <button type="submit" class="btn btn-outline-primary btn-sm" title="{{ __('messages.mods.add_optional') }}"><i class="bi bi-plus-lg me-1"></i>{{ __('messages.common.add') }}</button>
-                                </form>
-                            </li>
-                        @endforeach
-                    </ul>
+                        <p class="small text-body-secondary px-3 pt-3 mb-2">{{ __('messages.pages.section.available_hint') }}</p>
+                        <ul class="list-group list-group-flush">
+                            @foreach ($availableMods as $mod)
+                                <li class="list-group-item bg-transparent d-flex justify-content-between align-items-center flex-wrap gap-2 px-3">
+                                    <div class="me-auto min-w-0 text-break">
+                                        <div class="fw-semibold">{{ $mod['name'] }}</div>
+                                        @if (!empty($mod['size']))
+                                            <small class="text-body-secondary">{{ number_format($mod['size'] / 1048576, 2, ',', ' ') }} Mo</small>
+                                        @endif
+                                    </div>
+                                    <form method="POST" action="{{ route('admin.mods.addOptional') }}" enctype="multipart/form-data" class="d-flex align-items-center gap-2">
+                                        @csrf
+                                        <input type="hidden" name="file" value="{{ $mod['file'] }}">
+                                        <input type="hidden" name="name" value="{{ $mod['name'] }}">
+                                        <input type="hidden" name="description" value="{{ $mod['description'] }}">
+                                        <input type="hidden" name="icon" value="{{ $mod['icon'] }}">
+                                        @if($instances->isNotEmpty())
+                                            <select name="instance" class="form-select form-select-sm" style="width:auto;" title="{{ __('messages.mods.instance') }}">
+                                                <option value="">{{ __('messages.mods.instance_all') }}</option>
+                                                @foreach ($instances as $inst)
+                                                    <option value="{{ $inst['slug'] }}" {{ $activeTarget['slug'] === $inst['slug'] ? 'selected' : '' }}>
+                                                        {{ $inst['slug'] }}
+                                                    </option>
+                                                @endforeach
+                                            </select>
+                                        @endif
+                                        <button type="submit" class="btn btn-outline-primary btn-sm" title="{{ __('messages.mods.add_optional') }}">
+                                            <i class="bi bi-plus-lg me-1"></i>{{ __('messages.common.add') }}
+                                        </button>
+                                    </form>
+                                </li>
+                            @endforeach
+                        </ul>
                     @endif
                 </div>
             </div>
@@ -156,10 +211,15 @@
                     modIdInput.value = data.id;
                     fileInput.value = data.file;
                     nameInput.value = data.name;
-                    descriptionInput.value = data.description;
-                    currentImage.src = '/storage/' + data.icon;
-                    currentImage.classList.remove('d-none');
-                    recommendedCheckbox.checked = data.recommended;
+                    descriptionInput.value = data.description || '';
+                    if (data.icon) {
+                        currentImage.src = '/storage/' + data.icon;
+                        currentImage.classList.remove('d-none');
+                    } else {
+                        currentImage.src = '';
+                        currentImage.classList.add('d-none');
+                    }
+                    recommendedCheckbox.checked = !!data.recommended;
                     if (instanceSelect) instanceSelect.value = data.instance || '';
 
                     modDetails.classList.remove('d-none');

@@ -121,6 +121,7 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
     Route::delete('/server/{serverId}', [AdminServerController::class, 'deleteServer'])->middleware('superadmin')->name('admin.server.delete');
     Route::post('/server/{serverId}/icon', [AdminServerController::class, 'updateIcon'])->middleware('superadmin')->name('admin.server.updateIcon');
     Route::delete('/server/{serverId}/icon', [AdminServerController::class, 'deleteIcon'])->middleware('superadmin')->name('admin.server.deleteIcon');
+    Route::post('/server/{serverId}/init-folder', [AdminServerController::class, 'initFolder'])->middleware('superadmin')->name('admin.server.init-folder');
 
     Route::get('/ui', [AdminUIController::class, 'show'])->middleware('superadmin')->name('admin.ui');
     Route::post('/ui/update', [AdminUIController::class, 'update'])->middleware('superadmin')->name('admin.ui.update');
@@ -145,6 +146,7 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
     Route::get('/loader', [AdminLoaderController::class, 'index'])->middleware('superadmin')->name('admin.loader');
     Route::post('/loader/update', [AdminLoaderController::class, 'update'])->middleware('superadmin')->name('admin.loader.update');
     Route::get('/loader/builds/', [AdminLoaderController::class, 'getForgeBuilds'])->middleware('superadmin')->name('admin.loader.builds');
+    Route::get('/loader/neoforge-builds', [AdminLoaderController::class, 'getNeoForgeBuilds'])->middleware('superadmin')->name('admin.loader.neoforge-builds');
     Route::get('/loader/fabric-versions', [AdminLoaderController::class, 'getFabricVersions'])->middleware('superadmin')->name('admin.loader.fabric-versions');
 
     Route::get('/rpc', [AdminRpcController::class, 'show'])->middleware('superadmin')->name('admin.rpc');

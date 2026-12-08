@@ -105,9 +105,11 @@
                 @foreach($navInstances as $inst)
                     @php
                         $instSlug = $inst->instance_slug ?: \Illuminate\Support\Str::slug($inst->server_name ?? '');
-                        $instLogo = in_array($instSlug, ['geoventure', 'elandor', 'pokeland'], true) ? asset('assets/img/instance_' . $instSlug . '.png') : null;
+                        $instAnchor = $inst->instance_slug ?: (string) $inst->server_id;
+                        $instBundled = in_array($instSlug, ['geoventure', 'elandor', 'pokeland'], true) ? asset('assets/img/instance_' . $instSlug . '.png') : null;
+                        $instLogo = $inst->icon_url ?: $instBundled;
                     @endphp
-                    <a class="nexus-instance" href="{{ $isSuper ? route('admin.server') : '#' }}" title="{{ $inst->server_name }} — {{ $inst->server_ip }}:{{ $inst->server_port }}" style="--inst: {{ $inst->theme_color ?: '#64748b' }}">
+                    <a class="nexus-instance" href="{{ $isSuper ? (route('admin.server') . '#inst-' . $instAnchor) : '#' }}" title="{{ $inst->server_name }} — {{ $inst->server_ip }}:{{ $inst->server_port }}" style="--inst: {{ $inst->theme_color ?: '#64748b' }}">
                         @if($instLogo)<img src="{{ $instLogo }}" alt="" width="22" height="22">@else<i class="bi bi-hdd"></i>@endif
                         <span>{{ $inst->server_name }}</span>
                         @if(in_array($inst->channel, ['both', 'test'], true))<em class="nexus-chip">{{ __('messages.sidebar.test_chip') }}</em>@endif

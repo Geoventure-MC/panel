@@ -28,25 +28,35 @@ class FileController extends Controller
         $channel = strtolower((string) request()->query('channel', 'stable')) === 'test' ? 'test' : 'stable';
         if ($slug || $channel === 'test') {
             $instance = $slug ? OptionsServer::resolveInstance($slug) : OptionsServer::where('is_default', true)->first();
+            $isDefaultInstance = !$instance || (bool) $instance->is_default;
+            $resolved = false;
+
             if ($channel === 'test') {
                 $testFolder = $instance ? $instance->test_modpack_folder : ($slug ? ($slug . '-test') : 'test');
                 $testFolder = preg_replace('/[^A-Za-z0-9_-]/', '', (string) $testFolder);
                 if ($testFolder !== '' && is_dir($base . '/' . $testFolder) && $this->hasFiles($base . '/' . $testFolder)) {
                     $dir = $base . '/' . $testFolder;
                     $urlPrefix = 'data/' . $testFolder;
-                } elseif (is_dir($base . '/test') && $this->hasFiles($base . '/test')) {
+                    $resolved = true;
+                } elseif ($isDefaultInstance && is_dir($base . '/test') && $this->hasFiles($base . '/test')) {
                     $dir = $base . '/test';
                     $urlPrefix = 'data/test';
+                    $resolved = true;
                 }
             }
-            if ($dir === $base && $slug) {
+
+            if (!$resolved && $slug) {
                 $folder = $instance ? $instance->modpack_folder : $slug;
                 // Anti path-traversal : on slugifie le nom de dossier.
                 $folder = preg_replace('/[^A-Za-z0-9_-]/', '', (string) $folder);
-                // Un dossier d'instance sans AUCUN fichier ne doit pas masquer le modpack racine (manifeste vide = launcher qui supprime).
                 if ($folder !== '' && is_dir($base . '/' . $folder) && $this->hasFiles($base . '/' . $folder)) {
                     $dir = $base . '/' . $folder;
                     $urlPrefix = 'data/' . $folder;
+                    $resolved = true;
+                } elseif (!$isDefaultInstance) {
+                    // Une instance distincte (ex. Vanilla ou nouveau serveur sans mods) ne doit JAMAIS
+                    // hériter du modpack racine de l'instance principale : on renvoie un manifeste vide.
+                    return response()->json([], 200, ['Cache-Control' => 'public, max-age=30'], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
                 }
             }
         }

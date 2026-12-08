@@ -34,14 +34,14 @@
                 <span>{{ __('messages.general.features') }}<span class="nexus-section-hint">{{ __('messages.pages.section.features_hint') }}</span></span>
             </summary>
             <div class="nexus-section-body">
-                <div class="row row-cols-1 row-cols-md-2 g-3">
+                {{-- Réglages hérités conservés silencieusement pour la compatibilité de l'API /utils/api (le launcher Rust vérifie toujours les fichiers et gère Java par version MC). --}}
+                <input type="hidden" name="mods_enabled" value="{{ old('mods_enabled', $options->mods_enabled) ? 1 : 0 }}">
+                <input type="hidden" name="file_verification" value="{{ old('file_verification', $options->file_verification) ? 1 : 0 }}">
+                <input type="hidden" name="embedded_java" value="{{ old('embedded_java', $options->embedded_java) ? 1 : 0 }}">
+
+                <div class="row row-cols-1 row-cols-md-3 g-3">
                     @php
                         $switches = [
-                            // legacy : lus seulement par l'ancien launcher (Electron). Le launcher Rust vérifie toujours
-                            // les fichiers, installe toujours son Java et n'a pas d'interrupteur des mods.
-                            ['id' => 'mods_enabled', 'label' => __('messages.general.mods_enabled'), 'legacy' => true],
-                            ['id' => 'file_verification', 'label' => __('messages.general.file_verification'), 'legacy' => true],
-                            ['id' => 'embedded_java', 'label' => __('messages.general.embedded_java'), 'legacy' => true],
                             ['id' => 'email_verified', 'label' => __('messages.general.email_verified')],
                             ['id' => 'role_display', 'label' => __('messages.general.role_display')],
                             ['id' => 'money_display', 'label' => __('messages.general.money_display')],
@@ -59,12 +59,17 @@
                                        value="1"
                                        {{ old($switch['id'], $options->{$switch['id']}) ? 'checked' : '' }}>
                                 <label class="form-check-label" for="{{ $switch['id'] }}">{{ $switch['label'] }}</label>
-                                @if (!empty($switch['legacy']))
-                                    <span class="nexus-badge ms-1" title="{{ __('messages.general.legacy_help') }}">{{ __('messages.general.legacy') }}</span>
-                                @endif
                             </div>
                         </div>
                     @endforeach
+                </div>
+
+                <div class="alert alert-light border small mt-3 mb-0">
+                    <i class="bi bi-hdd-stack me-1"></i>
+                    Les versions de Minecraft, le choix du loader (Forge, NeoForge, Fabric, Vanilla) et les mods se gèrent désormais par instance dans
+                    <a href="{{ route('admin.server') }}">Serveurs</a>,
+                    <a href="{{ route('admin.loader') }}">Loader</a> et
+                    <a href="{{ route('admin.mods') }}">Mods</a>.
                 </div>
             </div>
         </details>

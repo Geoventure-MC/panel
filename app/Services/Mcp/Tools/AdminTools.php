@@ -19,7 +19,7 @@ use Illuminate\Validation\Rule;
 /** Outils d'ADMINISTRATION (portée admin, confirm=true obligatoire). */
 class AdminTools
 {
-    private const LOADERS = ['forge', 'fabric', 'legacyfabric', 'neoForge', 'quilt'];
+    private const LOADERS = ['forge', 'neoForge', 'fabric', 'vanilla'];
 
     /** Clés modifiables par section : règle de validation. Tout le reste est refusé. */
     private static function optionRules(): array
@@ -420,6 +420,11 @@ class AdminTools
         }
         if (isset($fields['test_port']) && $fields['test_port'] !== null) {
             $fields['test_port'] = (string) $fields['test_port'];
+        }
+        if (($fields['loader_type'] ?? null) === 'vanilla') {
+            $fields['loader_activation'] = false;
+            $fields['loader_type'] = 'forge';
+            $fields['loader_build_version'] = null;
         }
 
         if (isset($a['server_id'])) {
