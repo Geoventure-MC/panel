@@ -50,7 +50,7 @@ class AzuriomApi
     private function makeRequest($endpoint)
     {
         return Http::withOptions([
-            'verify' => false
+            'verify' => true
         ])->withHeaders([
             'API-Key' => $this->apiKey
         ])->get($this->baseUrl . $endpoint);
