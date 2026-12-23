@@ -104,6 +104,9 @@ class AdminTools
                     'test_ip' => ['type' => 'string', 'maxLength' => 253, 'description' => 'Hôte ou IPv4 du serveur Test (optionnel).'],
                     'test_port' => ['type' => 'integer', 'minimum' => 1, 'maximum' => 65535, 'description' => 'Port du serveur Test (optionnel).'],
                     'test_data_folder' => ['type' => 'string', 'maxLength' => 64, 'description' => 'Sous-dossier modpack du canal Test [a-z0-9_-].'],
+                    'test_minecraft_version' => ['type' => 'string', 'maxLength' => 32, 'description' => 'Version Minecraft du canal Test, avec test_loader_type et test_loader_build_version (vide = comme Stable).'],
+                    'test_loader_type' => ['type' => 'string', 'enum' => ['forge', 'neoForge', 'fabric'], 'description' => 'Loader du canal Test.'],
+                    'test_loader_build_version' => ['type' => 'string', 'maxLength' => 64, 'description' => 'Build du loader du canal Test.'],
                 ], [],
                 [
                     'server_id' => 'sometimes|integer|min:1',
@@ -124,6 +127,9 @@ class AdminTools
                     'test_ip' => ['sometimes', 'nullable', 'string', 'max:253', 'regex:/^[A-Za-z0-9.\-]+$/'],
                     'test_port' => 'sometimes|nullable|integer|min:1|max:65535',
                     'test_data_folder' => ['sometimes', 'nullable', 'string', 'max:64', 'regex:/^[a-z0-9_-]+$/'],
+                    'test_minecraft_version' => ['sometimes', 'nullable', 'string', 'max:32', 'regex:/^[A-Za-z0-9._\-]+$/'],
+                    'test_loader_type' => ['sometimes', 'nullable', Rule::in(['forge', 'neoForge', 'fabric'])],
+                    'test_loader_build_version' => ['sometimes', 'nullable', 'string', 'max:64', 'regex:/^[A-Za-z0-9._\-]+$/'],
                 ],
                 fn (array $a, McpContext $ctx) => self::serverUpsert($a, $ctx)),
 

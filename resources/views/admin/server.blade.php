@@ -283,6 +283,23 @@
                                             <label class="form-label mb-1 small">{{ __('messages.server.test_folder') }}</label>
                                             <input type="text" name="test_data_folder" class="form-control form-control-sm" value="{{ $server['test_data_folder'] ?? '' }}" placeholder="{{ ($server['instance_slug'] ?: 'test') . '-test' }}">
                                         </div>
+                                        <div class="col-4">
+                                            <label class="form-label mb-1 small">{{ __('messages.server.test_minecraft') }}</label>
+                                            <input type="text" name="test_minecraft_version" class="form-control form-control-sm" value="{{ $server['test_minecraft_version'] ?? '' }}" placeholder="{{ __('messages.server.test_same') }}">
+                                        </div>
+                                        <div class="col-4">
+                                            <label class="form-label mb-1 small">{{ __('messages.server.test_loader') }}</label>
+                                            <select name="test_loader_type" class="form-select form-select-sm">
+                                                <option value="">{{ __('messages.server.test_same') }}</option>
+                                                <option value="forge" {{ ($server['test_loader_type'] ?? '') === 'forge' ? 'selected' : '' }}>Forge</option>
+                                                <option value="neoForge" {{ ($server['test_loader_type'] ?? '') === 'neoForge' ? 'selected' : '' }}>NeoForge</option>
+                                                <option value="fabric" {{ ($server['test_loader_type'] ?? '') === 'fabric' ? 'selected' : '' }}>Fabric</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-4">
+                                            <label class="form-label mb-1 small">{{ __('messages.server.test_build') }}</label>
+                                            <input type="text" name="test_loader_build_version" class="form-control form-control-sm" value="{{ $server['test_loader_build_version'] ?? '' }}" placeholder="{{ __('messages.server.test_same') }}">
+                                        </div>
                                         <div class="col-12 text-end">
                                             <button type="submit" class="btn btn-sm btn-success"><i class="bi bi-check-lg me-1"></i>{{ __('messages.common.save') }}</button>
                                         </div>
@@ -401,6 +418,23 @@
                             <div class="col-md-3">
                                 <label class="form-label">Dossier Modpack Test</label>
                                 <input type="text" name="test_data_folder" class="form-control" placeholder="monserveur-test">
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label">{{ __('messages.server.test_minecraft') }}</label>
+                                <input type="text" name="test_minecraft_version" class="form-control" placeholder="{{ __('messages.server.test_same') }}">
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label">{{ __('messages.server.test_loader') }}</label>
+                                <select name="test_loader_type" class="form-select">
+                                    <option value="">{{ __('messages.server.test_same') }}</option>
+                                    <option value="forge">Forge</option>
+                                    <option value="neoForge">NeoForge</option>
+                                    <option value="fabric">Fabric</option>
+                                </select>
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label">{{ __('messages.server.test_build') }}</label>
+                                <input type="text" name="test_loader_build_version" class="form-control" placeholder="{{ __('messages.server.test_same') }}">
                             </div>
                             <div class="col-md-3 d-flex align-items-end">
                                 <div class="form-check mb-2">

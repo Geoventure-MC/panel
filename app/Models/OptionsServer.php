@@ -45,6 +45,9 @@ class OptionsServer extends Model
         'test_ip',
         'test_port',
         'test_data_folder',
+        'test_minecraft_version',
+        'test_loader_type',
+        'test_loader_build_version',
         'is_default'
     ];
 

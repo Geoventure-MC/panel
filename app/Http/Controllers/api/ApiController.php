@@ -58,6 +58,14 @@ class ApiController extends Controller
                 ? $instance->loader_build_version
                 : (($loader && $loader->loader_build_version) ? $loader->loader_build_version : "1.20.1-47.4.20");
         }
+        // Canal Test : version et loader propres s'ils sont tous renseignés, sinon ceux du canal Stable
+        // (un build Forge 1.20.1 n'a aucun sens sur une autre version de Minecraft).
+        if ($channel === 'test' && $server && $server->test_minecraft_version && $server->test_loader_type && $server->test_loader_build_version) {
+            $gameVersion = $server->test_minecraft_version;
+            $loaderType = $server->test_loader_type;
+            $loaderBuild = $server->test_loader_build_version;
+            $loaderEnable = true;
+        }
         $ignored = OptionsIgnore::pluck('folder_name')->toArray();
         $whitelist = OptionsWhitelist::pluck('users')->toArray();
         $whitelistRoles = OptionsWhitelistRole::pluck('role')->toArray();

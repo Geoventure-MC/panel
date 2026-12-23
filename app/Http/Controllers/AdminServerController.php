@@ -75,6 +75,9 @@ class AdminServerController extends Controller
                 'test_ip' => $server->test_ip,
                 'test_port' => $server->test_port,
                 'test_data_folder' => $server->test_data_folder,
+                'test_minecraft_version' => $server->test_minecraft_version,
+                'test_loader_type' => $server->test_loader_type,
+                'test_loader_build_version' => $server->test_loader_build_version,
                 'stable_folder_resolved' => $stableFolder,
                 'stable_folder_exists' => $stableExists || $usesRootFallback,
                 'stable_uses_root' => $usesRootFallback,
@@ -194,6 +197,9 @@ class AdminServerController extends Controller
             'test_ip'              => 'nullable|string|max:255',
             'test_port'            => 'nullable|integer|min:1|max:65535',
             'test_data_folder'     => 'nullable|string|max:64|regex:/^[a-z0-9_-]+$/',
+            'test_minecraft_version'    => 'nullable|string|max:32|required_with:test_loader_type,test_loader_build_version',
+            'test_loader_type'          => 'nullable|string|in:forge,neoForge,fabric|required_with:test_minecraft_version,test_loader_build_version',
+            'test_loader_build_version' => 'nullable|string|max:64|required_with:test_minecraft_version,test_loader_type',
             'init_folder'          => 'nullable|boolean',
         ]);
 
@@ -234,6 +240,9 @@ class AdminServerController extends Controller
             'test_ip'              => $validated['test_ip'] ?? null,
             'test_port'            => isset($validated['test_port']) ? (string) $validated['test_port'] : null,
             'test_data_folder'     => $validated['test_data_folder'] ?? null,
+            'test_minecraft_version'    => $validated['test_minecraft_version'] ?? null,
+            'test_loader_type'          => $validated['test_loader_type'] ?? null,
+            'test_loader_build_version' => $validated['test_loader_build_version'] ?? null,
             'is_default'           => $isFirst,
         ]);
 
@@ -274,6 +283,9 @@ class AdminServerController extends Controller
             'test_ip'              => 'nullable|string|max:255',
             'test_port'            => 'nullable|integer|min:1|max:65535',
             'test_data_folder'     => 'nullable|string|max:64|regex:/^[a-z0-9_-]+$/',
+            'test_minecraft_version'    => 'nullable|string|max:32|required_with:test_loader_type,test_loader_build_version',
+            'test_loader_type'          => 'nullable|string|in:forge,neoForge,fabric|required_with:test_minecraft_version,test_loader_build_version',
+            'test_loader_build_version' => 'nullable|string|max:64|required_with:test_minecraft_version,test_loader_type',
         ]);
 
         $server = OptionsServer::where('server_id', $serverId)->first();
@@ -305,6 +317,9 @@ class AdminServerController extends Controller
             'test_ip'              => $validated['test_ip'] ?? null,
             'test_port'            => isset($validated['test_port']) ? (string) $validated['test_port'] : null,
             'test_data_folder'     => $validated['test_data_folder'] ?? null,
+            'test_minecraft_version'    => $validated['test_minecraft_version'] ?? null,
+            'test_loader_type'          => $validated['test_loader_type'] ?? null,
+            'test_loader_build_version' => $validated['test_loader_build_version'] ?? null,
         ]);
 
         // Garde la config loader globale cohérente si on modifie l'instance par défaut.
