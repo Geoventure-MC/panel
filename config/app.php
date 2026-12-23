@@ -40,7 +40,7 @@ return [
     */
 
     'debug' => (bool) env('APP_DEBUG', false),
-    'version' => '1.30.1',
+    'version' => '1.31.0',
     /*
     |--------------------------------------------------------------------------
     | Application URL
