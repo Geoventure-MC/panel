@@ -280,7 +280,7 @@ class ReadTools
                 $R + ['pending_only' => 'sometimes|boolean', 'search' => 'sometimes|string|max:100'],
                 function (array $a) {
                     $q = LauncherDiagnostic::query()->orderByDesc('created_at')->orderByDesc('id')
-                        ->select(['id', 'launcher_version', 'instance', 'os', 'summary', 'handled', 'created_at']);
+                        ->select(['id', 'short_id', 'launcher_version', 'instance', 'os', 'summary', 'handled', 'created_at']);
                     if (! empty($a['pending_only'])) {
                         $q->where('handled', false);
                     }
@@ -289,7 +289,7 @@ class ReadTools
                     }
 
                     return Support::paginate($q, $a, fn ($d) => [
-                        'id' => $d->id, 'created_at' => Support::iso($d->created_at), 'launcher_version' => $d->launcher_version,
+                        'id' => $d->id, 'short_id' => $d->short_id, 'created_at' => Support::iso($d->created_at), 'launcher_version' => $d->launcher_version,
                         'instance' => $d->instance, 'os' => $d->os, 'summary' => $d->summary, 'handled' => (bool) $d->handled,
                     ]);
                 }),
@@ -589,13 +589,13 @@ class ReadTools
         }
         $text = preg_replace('/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/', McpSanitizer::MASK, (string) $d->report) ?? '';
         $octet = '(?:25[0-5]|2[0-4]\d|1?\d?\d)';
-        $text = preg_replace('/(?<![\d.])(?:' . $octet . '\.){3}' . $octet . '(?![\d.])/', McpSanitizer::MASK, $text) ?? '';
+        $text = preg_replace('/(?<![\d.])(?:' . $octet . '\.){3}' . $octet . '(?!\d|\.\d)/', McpSanitizer::MASK, $text) ?? '';
         $offset = (int) ($a['offset'] ?? 0);
         $length = (int) ($a['length'] ?? 20000);
         $total = mb_strlen($text);
 
         return [
-            'id' => $d->id, 'created_at' => Support::iso($d->created_at), 'launcher_version' => $d->launcher_version,
+            'id' => $d->id, 'short_id' => $d->short_id, 'created_at' => Support::iso($d->created_at), 'launcher_version' => $d->launcher_version,
             'instance' => $d->instance, 'os' => $d->os, 'summary' => $d->summary, 'handled' => (bool) $d->handled,
             'offset' => $offset, 'total_chars' => $total, 'has_more' => $offset + $length < $total,
             'report' => mb_substr($text, $offset, $length),

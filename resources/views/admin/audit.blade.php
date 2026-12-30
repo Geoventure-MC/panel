@@ -12,7 +12,7 @@
 <div class="card shadow-sm border-0 mb-4">
     <div class="card-body">
         <form method="GET" action="{{ route('admin.audit.index') }}" class="row g-3 align-items-end">
-            <div class="col-md-5">
+            <div class="col-md">
                 <label for="action" class="form-label">{{ __('messages.audit.filter_action') }}</label>
                 <select name="action" id="action" class="form-select">
                     <option value="">{{ __('messages.audit.filter_all') }}</option>
@@ -21,7 +21,7 @@
                     @endforeach
                 </select>
             </div>
-            <div class="col-md-5">
+            <div class="col-md">
                 <label for="user_id" class="form-label">{{ __('messages.audit.filter_user') }}</label>
                 <select name="user_id" id="user_id" class="form-select">
                     <option value="">{{ __('messages.audit.filter_all') }}</option>
@@ -30,7 +30,7 @@
                     @endforeach
                 </select>
             </div>
-            <div class="col-md-2 d-flex gap-2">
+            <div class="col-md-auto d-flex gap-2">
                 <button type="submit" class="btn btn-primary flex-fill">{{ __('messages.audit.filter_apply') }}</button>
                 <a href="{{ route('admin.audit.index') }}" class="btn btn-outline-secondary">{{ __('messages.audit.filter_reset') }}</a>
             </div>

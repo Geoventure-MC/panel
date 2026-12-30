@@ -617,9 +617,9 @@ class AnalyticsController extends Controller
         return response()->streamDownload(function () use ($rows, $safe, $cat) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, [__('analytics.date'), __('analytics.type'), __('analytics.country'), __('analytics.detail')], ';');
+            fputcsv($out, [__('analytics.date'), __('analytics.type'), __('analytics.country'), __('analytics.detail')], ';', '"', '');
             foreach ($rows as $e) {
-                fputcsv($out, [GameAnalytics::fmtDate($e['ts']), $safe($cat->eventType($e['type'])), $safe($e['ref'] === '' ? '' : GameAnalytics::eventRef($e['type'], $e['ref'])), $safe($cat->summarize($e['type'], $e['data'], 2000))], ';');
+                fputcsv($out, [GameAnalytics::fmtDate($e['ts']), $safe($cat->eventType($e['type'])), $safe($e['ref'] === '' ? '' : GameAnalytics::eventRef($e['type'], $e['ref'])), $safe($cat->summarize($e['type'], $e['data'], 2000))], ';', '"', '');
             }
             fclose($out);
         }, 'geoventure-evenements-' . date('Y-m-d') . '.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);

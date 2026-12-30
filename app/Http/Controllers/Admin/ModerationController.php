@@ -175,13 +175,13 @@ class ModerationController extends Controller
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
             fputcsv($out, ['ID', __('moderation.date'), __('moderation.type_h'), __('moderation.player'), __('moderation.reason'), __('moderation.staff'),
-                __('moderation.expires'), __('moderation.state_h'), __('moderation.revoked_by'), __('moderation.revoked_at'), __('moderation.revoke_reason')], ';');
+                __('moderation.expires'), __('moderation.state_h'), __('moderation.revoked_by'), __('moderation.revoked_at'), __('moderation.revoke_reason')], ';', '"', '');
             foreach ($rows as $s) {
                 fputcsv($out, [
                     $s['id'], GameAnalytics::fmtDate($s['created_at']), $s['type_label'], $safe($s['player_label']), $safe($s['reason']), $safe($s['staff_name']),
                     $s['expires_at'] ? GameAnalytics::fmtDate($s['expires_at']) : __('moderation.permanent'), __("moderation.state.{$s['state']}"),
                     $safe($s['revoked_by']), $s['revoked_at'] ? GameAnalytics::fmtDate($s['revoked_at']) : '', $safe($s['revoke_reason']),
-                ], ';');
+                ], ';', '"', '');
             }
             fclose($out);
         }, 'geoventure-sanctions-' . date('Y-m-d') . '.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
