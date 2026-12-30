@@ -75,10 +75,19 @@ class SsoLoginController extends Controller
         // Le ticket sert à couper la session côté site à la déconnexion.
         $request->session()->put('sso_ticket', $result['ticket']);
 
+        $this->audit($user, 'sso.login');
+
+        // Double authentification du panel : la connexion par le site ne la remplace pas.
+        if (!empty($user->totp_secret)) {
+            $request->session()->regenerate();
+            $request->session()->put('2fa_challenge_user_id', $user->id);
+            $request->session()->put('2fa_challenge_remember', false);
+
+            return redirect()->route('two-factor.challenge');
+        }
+
         Auth::login($user, true);
         $request->session()->regenerate();
-
-        $this->audit($user, 'sso.login');
 
         return redirect()->intended(route('admin.index'));
     }

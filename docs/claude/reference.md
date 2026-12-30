@@ -139,6 +139,8 @@ _(backlog vidé — voir « livrées » ci-dessous)_
 ## ✅ Features PANEL livrées (consolidation 2026-06-18)
 
 - **Mode maintenance enrichi** — toggle rapide 1 clic (`admin.maintenance.toggle`) + message éditable ; le launcher bloque le lancement
+- **Double authentification** : middleware `2fa` (`EnsureTwoFactorPassed`) sur tout `/admin` et sur le gestionnaire de fichiers. Un compte protégé doit saisir son code dans chaque session, y compris après la connexion par le site ou un cookie « se souvenir de moi ».
+- **Audit automatique** : middleware `audit` (`AuditAdminMutations`). Toute modification réussie sans ligne écrite par le contrôleur donne `auto.<route>` (noms des champs, jamais les valeurs) ou `files.<action>` (chemins). Une nouvelle route d'administration hors du groupe `/admin` doit porter `2fa` et `audit` (`AdminProtectionTest`).
 - **Journal d'audit** — `AuditLog` + page `admin.audit.index` (paginée, filtres user/action)
 - **Rôles & permissions** — `superadmin` / `moderator` (colonne `users.role`, middleware `superadmin`)
 - **Sécurité** — contrôle admin (`EnsureUserIsAdmin`), self-update anti zip-slip, import settings restreint, validations uploads, anti mass-assignment, escape `.env`

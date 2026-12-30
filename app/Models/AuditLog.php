@@ -29,6 +29,8 @@ class AuditLog extends Model
             'ip'      => request()->ip(),
         ]);
 
+        request()->attributes->set(\App\Http\Middleware\AuditAdminMutations::RECORDED, true);
+
         \App\Services\DiscordWebhook::notify($action, $targetLabel, Auth::user()?->name);
     }
 }

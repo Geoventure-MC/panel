@@ -990,6 +990,7 @@ return [
         'recovery_warning' => "Conservez ces 8 codes en lieu sûr : ils ne seront plus jamais affichés. Chaque code n'est utilisable qu'une seule fois.",
         'disable_hint' => "Entrez votre mot de passe pour désactiver la double authentification.",
         'password_placeholder' => "Mot de passe",
+        'required' => 'Le code de double authentification est requis.',
         'invalid_code' => "Code invalide. Réessayez.",
         'invalid_password' => "Mot de passe incorrect.",
         'challenge_title' => "Vérification en deux étapes",

@@ -92,7 +92,7 @@ Route::get('/', function () {
 });
 
 // Routes avec le préfixe 'admin' (groupées)
-Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
+Route::prefix('admin')->middleware(['auth', 'admin', '2fa', 'audit'])->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('admin.index');
 
     // Config .env / Azuriom : réservé aux super-admins.
@@ -303,7 +303,7 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
 
 Route::get('/file-manager', function () {
     return view('admin.file-manager');
-})->name('admin.file-manager')->middleware(['auth', 'admin', 'superadmin']);
+})->name('admin.file-manager')->middleware(['auth', 'admin', '2fa', 'superadmin']);
 
 // Préfixes distincts : sans eux, tous les `throttle:N,1` partagent le MÊME compteur (clé = IP),
 // donc 30 appels /utils/* suffisaient à faire répondre 429 à /utils/telemetry (limite 30).

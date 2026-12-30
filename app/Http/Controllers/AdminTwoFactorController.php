@@ -76,6 +76,8 @@ class AdminTwoFactorController extends Controller
         ])->save();
 
         session()->forget('2fa_pending_secret');
+        // Le code vient d'être vérifié : ne pas le redemander aussitôt.
+        \App\Http\Middleware\EnsureTwoFactorPassed::markPassed($request, $user->id);
         AuditLog::record('security.2fa.enabled', $user);
 
         // Affichés une seule fois (flash), jamais réaffichables.

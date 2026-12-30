@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\EnsureTwoFactorPassed;
 use App\Models\AuditLog;
 use App\Models\User;
 use App\Support\Totp;
@@ -66,6 +67,7 @@ class TwoFactorChallengeController extends Controller
 
         Auth::login($user, $remember);
         $request->session()->regenerate();
+        EnsureTwoFactorPassed::markPassed($request, $user->id);
 
         return redirect()->intended('/admin');
     }

@@ -96,7 +96,7 @@ return [
      * 'superadmin' : le dossier data/ est servi publiquement ; y écrire (un .php par exemple) équivaut à exécuter du code.
      * !!!! RESTRICT ACCESS FOR NON ADMIN USERS !!!!
      */
-    'middleware'        => ['web', 'auth', 'admin', 'superadmin'],
+    'middleware'        => ['web', 'auth', 'admin', '2fa', 'superadmin', 'audit'],
 
     /***************************************************************************
      * ACL mechanism ON/OFF

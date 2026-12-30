@@ -990,6 +990,7 @@ return [
         'recovery_warning' => 'Store these 8 codes somewhere safe: they will never be shown again. Each code can only be used once.',
         'disable_hint' => 'Enter your password to disable two-factor authentication.',
         'password_placeholder' => 'Password',
+        'required' => 'Two-factor code required.',
         'invalid_code' => 'Invalid code. Please try again.',
         'invalid_password' => 'Incorrect password.',
         'challenge_title' => 'Two-step verification',
