@@ -193,6 +193,13 @@
 
         <main class="content">
             <div class="container-fluid">
+                @if($isSuper && !auth()->user()->hasTwoFactor() && !request()->routeIs('admin.two-factor*'))
+                    <div class="alert alert-warning d-flex flex-wrap align-items-center gap-2" role="alert">
+                        <i class="bi bi-shield-exclamation"></i>
+                        <span>{{ __('messages.two_factor.banner') }}</span>
+                        <a href="{{ route('admin.two-factor.index') }}" class="alert-link">{{ __('messages.two_factor.banner_link') }}</a>
+                    </div>
+                @endif
                 {{-- En-tête commun : titre, courte description (page-desc) et actions à droite (page-actions). --}}
                 @hasSection('page-title')
                     <div class="nexus-page-head">

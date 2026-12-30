@@ -4,6 +4,10 @@
 
 @section('page-title', __('messages.audit.header'))
 
+@section('page-actions')
+    <a href="{{ route('admin.audit.export', array_filter(['action' => $action, 'user_id' => $userId])) }}" class="btn btn-outline-primary"><i class="bi bi-filetype-csv me-1"></i>{{ __('messages.audit.export') }}</a>
+@endsection
+
 @section('content')
 <div class="card shadow-sm border-0 mb-4">
     <div class="card-body">

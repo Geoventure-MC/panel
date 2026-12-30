@@ -43,7 +43,7 @@
             @forelse($reports as $r)
                 <tr class="{{ $r->handled ? 'text-muted' : '' }}">
                     <td class="text-nowrap">{{ $r->created_at->format('d/m H:i') }}</td>
-                    <td><a href="{{ route('admin.diagnostics.show', $r) }}">{{ $r->summary }}</a>@if($r->instance) <span class="badge bg-secondary">{{ $r->instance }}</span>@endif</td>
+                    <td>@if($r->short_id)<code class="me-2">{{ $r->short_id }}</code>@endif<a href="{{ route('admin.diagnostics.show', $r) }}">{{ $r->summary }}</a>@if($r->instance) <span class="badge bg-secondary">{{ $r->instance }}</span>@endif</td>
                     <td class="text-nowrap">{{ $r->launcher_version }}</td>
                     <td class="text-nowrap">{{ $r->os }}</td>
                     <td class="text-end text-nowrap">

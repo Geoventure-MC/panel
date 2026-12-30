@@ -101,6 +101,27 @@ class AdminUserController extends Controller
         return redirect()->route('admin.users')->with('success', __('messages.flash.role_updated'));
     }
 
+    /** Secours d'un AUTRE compte (téléphone perdu) : le sien se désactive par sa propre page, avec mot de passe. */
+    public function resetTwoFactor(Request $request, $id)
+    {
+        $user = User::findOrFail($id);
+
+        if (auth()->id() === $user->id) {
+            return redirect()->route('admin.users')->with('error', __('messages.flash.two_factor_reset_self'));
+        }
+
+        $request->validate(['confirm' => 'accepted']);
+
+        if (!$user->hasTwoFactor()) {
+            return redirect()->route('admin.users')->with('error', __('messages.flash.two_factor_reset_none'));
+        }
+
+        $user->forceFill(['totp_secret' => null, 'totp_recovery_codes' => null])->save();
+        AuditLog::record('security.2fa.reset', $user, ['name' => $user->name]);
+
+        return redirect()->route('admin.users')->with('success', __('messages.flash.two_factor_reset'));
+    }
+
     public function delete($id)
     {
         $user = User::findOrFail($id);

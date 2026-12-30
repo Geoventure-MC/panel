@@ -343,6 +343,12 @@ return [
         'paths_placeholder' => 'ex: folder1, file2.txt',
         'current_header' => 'Currently Ignored Folders and Files',
         'none_ignored' => 'No folders or files currently ignored.',
+        'explorer_header' => 'Modpack folders',
+        'explorer_help' => 'Checked: the launcher leaves it alone. One list for all instances.',
+        'explorer_root' => 'Modpack',
+        'explorer_open' => 'Open',
+        'explorer_empty' => 'No subfolder.',
+        'explorer_hidden' => ':count folders not shown: type them manually.',
     ],
     'bg' => [
         'title' => 'Background',
@@ -378,6 +384,8 @@ return [
         'password_confirm' => 'Confirm Password',
         'new_password' => 'New Password (leave blank to keep current)',
         'confirm_delete_user' => 'Are you sure you want to delete this user?',
+        'reset_2fa' => 'Reset 2FA',
+        'confirm_reset_2fa' => 'Remove two-factor authentication from “:name”?',
     ],
     'roles' => [
         'label' => 'Role',
@@ -616,6 +624,7 @@ return [
         'filter_all' => 'All',
         'filter_apply' => 'Filter',
         'filter_reset' => 'Reset',
+        'export' => 'Export CSV',
     ],
     'scheduled_events' => [
         'title' => 'Scheduler',
@@ -679,7 +688,7 @@ return [
     'diagnostics' => [
         'title' => 'Launcher diagnostics',
         'help' => "Reports sent by players with the launcher's “Diagnostics › Send to the team” button. Passwords, tokens, e-mails and personal paths are hidden by the launcher. Kept for :days days.",
-        'search' => 'Search (player, cause…)',
+        'search' => 'Search (player, cause, GV-…)',
         'pending' => 'To handle (:count)',
         'all' => 'All reports',
         'date' => 'Date',
@@ -949,6 +958,9 @@ return [
         'notification_deleted' => 'Announcement deleted.',
         'two_factor_enabled' => 'Two-factor authentication enabled. Keep your recovery codes safe!',
         'two_factor_disabled' => 'Two-factor authentication disabled.',
+        'two_factor_reset' => 'Two-factor authentication reset for this account.',
+        'two_factor_reset_self' => 'Not allowed on your own account.',
+        'two_factor_reset_none' => 'This account has no two-factor authentication.',
         // Changelog
         'changelog_created' => 'Changelog entry created successfully.',
         'changelog_updated' => 'Changelog entry updated.',
@@ -999,6 +1011,8 @@ return [
         'challenge_hint' => '6-digit code from your app, or a recovery code.',
         'challenge_submit' => 'Verify',
         'back_to_login' => 'Back to login',
+        'banner' => 'Super-admin account without two-factor authentication.',
+        'banner_link' => 'Enable it',
     ],
 
     'sso' => [

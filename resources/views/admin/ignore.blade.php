@@ -12,6 +12,57 @@
         </div>
     @endif
 
+    <h2 class="mb-2">{{ __('messages.ignore.explorer_header') }}</h2>
+    <p class="text-muted">{{ __('messages.ignore.explorer_help') }}</p>
+    <div class="card shadow-sm border-0 mb-5">
+        <div class="card-body">
+            @if(count($explorer['roots']) > 1)
+                <form method="GET" action="{{ route('admin.ignore') }}" class="mb-3" style="max-width: 24rem">
+                    <label for="racine" class="form-label fw-semibold">{{ __('messages.ignore.explorer_root') }}</label>
+                    <select name="racine" id="racine" class="form-select" onchange="this.form.submit()">
+                        @foreach($explorer['roots'] as $root)
+                            <option value="{{ $root }}" @selected($root === $explorer['root'])>data/{{ $root }}</option>
+                        @endforeach
+                    </select>
+                </form>
+            @endif
+
+            @if($explorer['dir'] !== '')
+                @php $parent = str_contains($explorer['dir'], '/') ? \Illuminate\Support\Str::beforeLast($explorer['dir'], '/') : ''; @endphp
+                <p class="mb-2">
+                    <a href="{{ route('admin.ignore', array_filter(['racine' => $explorer['root'], 'dossier' => $parent])) }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-up"></i></a>
+                    <code class="ms-2">{{ $explorer['dir'] }}</code>
+                </p>
+            @endif
+
+            @if(empty($explorer['paths']))
+                <p class="text-muted mb-0">{{ __('messages.ignore.explorer_empty') }}</p>
+            @else
+                <form action="{{ route('admin.ignore.sync') }}" method="POST">
+                    @csrf
+                    <input type="hidden" name="racine" value="{{ $explorer['root'] }}">
+                    <input type="hidden" name="dossier" value="{{ $explorer['dir'] }}">
+                    <ul class="list-group mb-3" style="max-height: 24rem; overflow: auto">
+                        @foreach($explorer['paths'] as $i => $path)
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <div class="form-check text-break">
+                                    <input type="hidden" name="listed[]" value="{{ $path }}">
+                                    <input class="form-check-input" type="checkbox" name="checked[]" value="{{ $path }}" id="dir-{{ $i }}" @checked(in_array($path, $explorer['checked'], true))>
+                                    <label class="form-check-label" for="dir-{{ $i }}">{{ basename($path) }}</label>
+                                </div>
+                                <a href="{{ route('admin.ignore', array_filter(['racine' => $explorer['root'], 'dossier' => $path])) }}" class="btn btn-sm btn-outline-secondary" title="{{ __('messages.ignore.explorer_open') }}"><i class="bi bi-folder2-open"></i></a>
+                            </li>
+                        @endforeach
+                    </ul>
+                    @if($explorer['hidden'] > 0)
+                        <p class="text-muted small">{{ __('messages.ignore.explorer_hidden', ['count' => $explorer['hidden']]) }}</p>
+                    @endif
+                    <button type="submit" class="btn btn-primary">{{ __('messages.common.save') }}</button>
+                </form>
+            @endif
+        </div>
+    </div>
+
     <h2 class="mb-4">{{ __('messages.ignore.add_header') }}</h2>
     <div class="card shadow-sm border-0 mb-5">
         <div class="card-body">

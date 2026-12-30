@@ -57,6 +57,12 @@ class User extends Authenticatable
         ];
     }
 
+    /** Double authentification active, sans déchiffrer le secret (reste vrai si APP_KEY a changé). */
+    public function hasTwoFactor(): bool
+    {
+        return !empty($this->getRawOriginal('totp_secret'));
+    }
+
     /**
      * Check if user is admin (gate for accessing /admin).
      */

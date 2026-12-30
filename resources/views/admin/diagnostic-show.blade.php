@@ -17,7 +17,7 @@
         <button class="btn btn-outline-danger"><i class="bi bi-trash"></i> {{ __('messages.diagnostics.delete') }}</button>
     </form>
 </div>
-<p><strong>{{ $report->summary }}</strong><br>
+<p>@if($report->short_id)<code class="me-2">{{ $report->short_id }}</code>@endif<strong>{{ $report->summary }}</strong><br>
 <span class="text-muted">{{ $report->created_at->format('d/m/Y H:i') }} · {{ $report->launcher_version }} · {{ $report->os }} · {{ $report->instance }}</span></p>
 <pre class="bg-dark text-light p-3 rounded small" style="max-height: 70vh; overflow: auto; white-space: pre-wrap;">{{ $report->report }}</pre>
 @endsection

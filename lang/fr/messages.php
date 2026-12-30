@@ -343,6 +343,12 @@ return [
         'paths_placeholder' => 'ex: dossier1, fichier2.txt',
         'current_header' => 'Dossiers et fichiers actuellement ignorés',
         'none_ignored' => 'Aucun dossier ou fichier ignoré pour le moment.',
+        'explorer_header' => 'Dossiers du modpack',
+        'explorer_help' => "Coché : le launcher n'y touche pas. Liste commune à toutes les instances.",
+        'explorer_root' => 'Modpack',
+        'explorer_open' => 'Ouvrir',
+        'explorer_empty' => 'Aucun sous-dossier.',
+        'explorer_hidden' => ':count dossiers non affichés : saisie manuelle.',
     ],
     'bg' => [
         'title' => 'Arrière-plan',
@@ -378,6 +384,8 @@ return [
         'password_confirm' => 'Confirmer le mot de passe',
         'new_password' => 'Nouveau mot de passe (laisser vide pour ne pas changer)',
         'confirm_delete_user' => 'Êtes-vous sûr de vouloir supprimer cet utilisateur ?',
+        'reset_2fa' => 'Réinitialiser la 2FA',
+        'confirm_reset_2fa' => 'Retirer la double authentification de « :name » ?',
     ],
     'roles' => [
         'label' => 'Rôle',
@@ -616,6 +624,7 @@ return [
         'filter_all' => 'Toutes',
         'filter_apply' => 'Filtrer',
         'filter_reset' => 'Réinitialiser',
+        'export' => 'Exporter en CSV',
     ],
     'scheduled_events' => [
         'title' => 'Planificateur',
@@ -679,7 +688,7 @@ return [
     'diagnostics' => [
         'title' => 'Diagnostics du launcher',
         'help' => "Rapports envoyés par les joueurs avec le bouton « Diagnostic › Envoyer à l'équipe » du launcher. Mots de passe, jetons, e-mails et chemins personnels sont masqués par le launcher. Gardés :days jours.",
-        'search' => 'Rechercher (joueur, cause…)',
+        'search' => 'Rechercher (joueur, cause, GV-…)',
         'pending' => 'À traiter (:count)',
         'all' => 'Tous les rapports',
         'date' => 'Date',
@@ -949,6 +958,9 @@ return [
         'notification_deleted' => 'Annonce supprimée.',
         'two_factor_enabled' => "Double authentification activée. Conservez vos codes de récupération !",
         'two_factor_disabled' => "Double authentification désactivée.",
+        'two_factor_reset' => "Double authentification du compte réinitialisée.",
+        'two_factor_reset_self' => "Impossible sur votre propre compte.",
+        'two_factor_reset_none' => "Ce compte n'a pas de double authentification.",
         // Changelog
         'changelog_created' => 'Entrée de changelog créée avec succès.',
         'changelog_updated' => 'Entrée de changelog mise à jour.',
@@ -999,6 +1011,8 @@ return [
         'challenge_hint' => "Code à 6 chiffres de votre application, ou un code de récupération.",
         'challenge_submit' => "Vérifier",
         'back_to_login' => "Retour à la connexion",
+        'banner' => "Compte super-admin sans double authentification.",
+        'banner_link' => "L'activer",
     ],
 
     'sso' => [

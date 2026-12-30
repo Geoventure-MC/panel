@@ -16,6 +16,9 @@
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ __('messages.common.close') }}"></button>
         </div>
     @endif
+    @if(session('error'))
+        <div class="alert alert-danger">{{ session('error') }}</div>
+    @endif
 
     <div class="card">
         <div class="card-header d-flex justify-content-between align-items-center">
@@ -63,6 +66,15 @@
                                     <a href="{{ route('admin.users.edit', $user->id) }}" class="btn btn-sm btn-outline-secondary" title="{{ __('messages.common.edit') }}">
                                         <i class="bi bi-pencil"></i><span class="d-none d-lg-inline ms-1">{{ __('messages.common.edit') }}</span>
                                     </a>
+                                    @if($user->hasTwoFactor() && $user->id !== auth()->id())
+                                        <form action="{{ route('admin.users.two-factor.reset', $user->id) }}" method="POST" onsubmit="return confirm(@js(__('messages.users.confirm_reset_2fa', ['name' => $user->name])))">
+                                            @csrf
+                                            <input type="hidden" name="confirm" value="1">
+                                            <button type="submit" class="btn btn-sm btn-outline-warning" title="{{ __('messages.users.reset_2fa') }}">
+                                                <i class="bi bi-shield-x"></i><span class="d-none d-lg-inline ms-1">{{ __('messages.users.reset_2fa') }}</span>
+                                            </button>
+                                        </form>
+                                    @endif
                                     <form action="{{ route('admin.users.delete', $user->id) }}" method="POST">
                                         @csrf
                                         @method('DELETE')

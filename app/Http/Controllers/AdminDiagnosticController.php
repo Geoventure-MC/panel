@@ -11,14 +11,19 @@ class AdminDiagnosticController extends Controller
     public function index(Request $request)
     {
         $query = LauncherDiagnostic::query()->orderByDesc('created_at');
-        if ($request->query('show') !== 'all') {
+        $search = trim((string) $request->query('q', ''));
+        // Un identifiant complet retrouve le rapport même déjà traité.
+        $exactId = preg_match(LauncherDiagnostic::SHORT_ID, strtoupper($search)) === 1;
+        if ($request->query('show') !== 'all' && !$exactId) {
             $query->where('handled', false);
         }
-        $search = trim((string) $request->query('q', ''));
-        if ($search !== '') {
-            $query->where('summary', 'like', '%' . addcslashes($search, '%_\\') . '%');
+        if ($exactId) {
+            $query->where('short_id', strtoupper($search));
+        } elseif ($search !== '') {
+            $like = '%' . addcslashes($search, '%_\\') . '%';
+            $query->where(fn ($q) => $q->where('summary', 'like', $like)->orWhere('short_id', 'like', $like));
         }
-        $reports = $query->select(['id', 'launcher_version', 'instance', 'os', 'summary', 'handled', 'created_at'])->paginate(30)->withQueryString();
+        $reports = $query->select(['id', 'short_id', 'launcher_version', 'instance', 'os', 'summary', 'handled', 'created_at'])->paginate(30)->withQueryString();
 
         return view('admin.diagnostics', [
             'reports' => $reports,

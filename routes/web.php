@@ -135,6 +135,7 @@ Route::prefix('admin')->middleware(['auth', 'admin', '2fa', 'audit'])->group(fun
 
     Route::get('/ignore', [AdminIgnoreController::class, 'index'])->middleware('superadmin')->name('admin.ignore');
     Route::post('/ignore', [AdminIgnoreController::class, 'store'])->middleware('superadmin')->name('admin.ignore.store');
+    Route::post('/ignore/folders', [AdminIgnoreController::class, 'sync'])->middleware('superadmin')->name('admin.ignore.sync');
     Route::delete('/ignore/folder/{id}', [AdminIgnoreController::class, 'destroyFolder'])->middleware('superadmin')->name('admin.ignore.destroyFolder');
 
     Route::get('/mods', [AdminModController::class, 'index'])->middleware('superadmin')->name('admin.mods');
@@ -161,6 +162,7 @@ Route::prefix('admin')->middleware(['auth', 'admin', '2fa', 'audit'])->group(fun
         Route::get('/users/edit/{id}', [AdminUserController::class, 'edit'])->name('admin.users.edit');
         Route::put('/users/update/{id}', [AdminUserController::class, 'update'])->name('admin.users.update');
         Route::put('/users/role/{id}', [AdminUserController::class, 'updateRole'])->name('admin.users.role');
+        Route::post('/users/two-factor/reset/{id}', [AdminUserController::class, 'resetTwoFactor'])->name('admin.users.two-factor.reset');
 
         Route::get('/settings/export', [SettingsExportController::class, 'export'])->name('admin.settings.export');
         Route::post('/settings/import', [SettingsExportController::class, 'import'])->name('admin.settings.import');
@@ -231,6 +233,8 @@ Route::prefix('admin')->middleware(['auth', 'admin', '2fa', 'audit'])->group(fun
     Route::delete('/scheduled-events/{event}', [AdminScheduledEventController::class, 'destroy'])->middleware('superadmin')->name('admin.scheduled-events.destroy');
 
     Route::get('/audit', [AdminAuditController::class, 'index'])->name('admin.audit.index');
+    Route::get('/audit/export.csv', [AdminAuditController::class, 'export'])
+        ->middleware('throttle:10,1,auditexport')->name('admin.audit.export');
 
     // API MCP (pilotage à distance par Claude) : clés, activation, journal des appels. Super-admin uniquement.
     Route::middleware('superadmin')->group(function () {
