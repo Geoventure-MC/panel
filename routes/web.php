@@ -126,6 +126,17 @@ Route::prefix('admin')->middleware(['auth', 'admin', '2fa', 'audit'])->group(fun
     Route::get('/ui', [AdminUIController::class, 'show'])->middleware('superadmin')->name('admin.ui');
     Route::post('/ui/update', [AdminUIController::class, 'update'])->middleware('superadmin')->name('admin.ui.update');
 
+    // UI Studio : apparence du launcher (brouillon, essai sur le canal Test, publication à tous)
+    Route::middleware('superadmin')->prefix('ui-studio')->group(function () {
+        $c = \App\Http\Controllers\AdminUiStudioController::class;
+        Route::get('/', [$c, 'show'])->name('admin.ui-studio');
+        Route::post('/save', [$c, 'save'])->name('admin.ui-studio.save');
+        Route::post('/publish', [$c, 'publish'])->name('admin.ui-studio.publish');
+        Route::post('/reset', [$c, 'reset'])->name('admin.ui-studio.reset');
+        Route::post('/image', [$c, 'image'])->name('admin.ui-studio.image');
+        Route::get('/version/{id}', [$c, 'version'])->whereNumber('id')->name('admin.ui-studio.version');
+    });
+
     Route::get('/whitelist', [AdminWhitelistController::class, 'index'])->middleware('superadmin')->name('admin.whitelist');
     Route::post('/whitelist', [AdminWhitelistController::class, 'store'])->middleware('superadmin')->name('admin.whitelist.store');
     Route::get('/whitelist/fetch-users', [AdminWhitelistController::class, 'fetchUsers'])->middleware('superadmin')->name('admin.whitelist.fetchUsers');

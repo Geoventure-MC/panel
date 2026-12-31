@@ -121,7 +121,7 @@ Les notes de release sont générées automatiquement et classées en
 
 ## 🧱 Stack technique
 
-- **Laravel 11** / **PHP 8.2**
+- **Laravel 12** / **PHP 8.2**
 - **Blade** + **Bootstrap 5** (Bootstrap Icons)
 - **Vite** pour le build des assets
 - Stockage des options dans des tables `options_*`

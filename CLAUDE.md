@@ -1,6 +1,6 @@
 # Panel Geoventure
 
-Panel d'administration web (Laravel 11, PHP 8.2, Blade, Bootstrap). Il configure le launcher Nexus (`Launcher`) et pilote les serveurs de jeu. Forge 1.20.1.
+Panel d'administration web (Laravel 12, PHP 8.2, Blade, Bootstrap). Il configure le launcher Nexus (`Launcher`) et pilote les serveurs de jeu. Forge 1.20.1.
 
 ## Règles
 
@@ -36,4 +36,5 @@ Trouver le titre avec `grep -n "^## " docs/claude/reference.md`.
 | Succès, saisons, Wonder | « Succès », « Saisons », « Wonder » |
 | Tests E2E Playwright | « Tests E2E » |
 | Réseau, accès, limites connues | « Stabilité », « Accès / Limitations » |
+| Apparence du launcher (UI Studio), aperçu | « UI Studio » |
 | Versions des composants, jeton GitHub | « Versions des composants » |

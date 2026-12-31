@@ -14,7 +14,7 @@ Trois dépôts qui **travaillent ensemble** :
 
 | Repo | Stack | Rôle |
 |------|-------|------|
-| `geoventure-mc/panel` | **Laravel 11 + PHP 8.2** (Blade, Bootstrap) | Panel d'admin web : crée les users, gère serveurs/mods/loader/whitelist/RPC/UI, **expose la config au launcher** via `/utils/*` et `/data` |
+| `geoventure-mc/panel` | **Laravel 12 + PHP 8.2** (Blade, Bootstrap) | Panel d'admin web : crée les users, gère serveurs/mods/loader/whitelist/RPC/UI, **expose la config au launcher** via `/utils/*` et `/data` |
 | `geoventure-mc/launcher` | **Electron 37 + JS vanilla** | App de jeu. Lit la config du panel. `env: "panel"` (NE JAMAIS CHANGER). `settings: https://launcher.geoventure.fr/` |
 | `geoventure-mc/installer` | **Vue 3 + TS + Vite + PHP** | Installe le panel sur le serveur web (télécharge `panel-*.zip` depuis `CentralCorp/centralpanel-v2`) |
 
@@ -335,6 +335,14 @@ Page **super-admin** (`Admin\VersionsController`, service `App\Services\VersionD
 - **GitHub** : appel côté serveur (`api.github.com/repos/<dépôt>/releases?per_page=30`, délai 4 s), cache 10 min par dépôt (échec : 2 min seulement, dernière valeur connue resservie 7 jours, marquée « dernière valeur connue »), brouillons et préversions ignorés. Jeton OPTIONNEL `GEO_GITHUB_TOKEN` (`config('geoventure.versions.github_token')`, lecture seule, jamais en dur, jamais affiché ni journalisé). Sans jeton : 60 requêtes/h par IP, dépôts publics seulement ; dépôt privé ou jeton insuffisant (404/401/403) = « inconnu » avec raison, sans corps de réponse GitHub conservé.
 - Le bouton « Relire GitHub » (POST, CSRF, throttle 6/min) vide le cache court.
 - Tests : `tests/Unit/VersionDashboardTest.php` (comparaison, cache, absence de jeton, dépôt inaccessible, valeur de secours, fichier de relevés), routes ajoutées à `ModeratorRoleTest`. Exécutés le 2026-11-17 (18 tests verts) avec le PHP portable `~/tools/php` : `php vendor/bin/phpunit` avec `DB_CONNECTION=sqlite DB_DATABASE=:memory:` et un `APP_KEY` en variable d'environnement. Non vérifiés en navigateur ni contre le vrai GitHub.
+
+## UI Studio : apparence du launcher (Admin → Launcher, 2026-12-31)
+
+- Page `admin.ui-studio` (superadmin). Brouillon → canal Test → tous. Table `ui_layouts` : une ligne `brouillon`, puis une ligne par publication (`test` / `stable`) ; `data` vide = apparence d'origine. Le canal Test affiche la publication la plus récente des deux.
+- Envoyée au launcher dans `/utils/api`, clé `ui_layout` (null par défaut). Les launchers antérieurs l'ignorent.
+- Règles en double, à garder d'accord : `app/Support/LauncherLayout.php` et `frontend/ui-layout.js` (Launcher-v3). `UiStudioTest::test_memes_regles_que_le_launcher` le contrôle. Un nouveau bloc du launcher : l'ajouter dans les deux, plus son nom dans `messages.studio.js.blocks`.
+- Aperçu : `public/launcher-preview/` est une COPIE de `frontend/`, à refaire avec `php tools/apercu-launcher.php <frontend>` quand le launcher change. Seul `pont.js` appartient au panel.
+- Jamais masqués : Jouer, Rejoindre le serveur, Accueil, Réglages, alerte et maintenance. Couleurs illisibles : publication refusée, et le launcher les ignore aussi.
 
 ## Règle absolue : Tout en français (Commits, Releases, Pull Requests)
 

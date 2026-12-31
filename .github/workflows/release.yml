@@ -136,11 +136,20 @@ jobs:
         if: steps.decide.outputs.release == 'true'
         run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist --no-scripts
 
-      - name: Setup Node.js 18
+      # Livré dans l'archive : remplace la liste de paquets gardée en cache par la version installée, qui peut citer
+      # un paquet disparu (panel impossible à démarrer après la mise à jour).
+      - name: List installed packages
+        if: steps.decide.outputs.release == 'true'
+        run: |
+          APP_KEY="base64:$(head -c 32 /dev/urandom | base64)" php artisan package:discover
+          rm -f bootstrap/cache/services.php bootstrap/cache/config.php
+          test -s bootstrap/cache/packages.php
+
+      - name: Setup Node.js 22
         if: steps.decide.outputs.release == 'true'
         uses: actions/setup-node@v4
         with:
-          node-version: 18
+          node-version: 22
           cache: 'npm'
 
       - name: Install & build frontend assets

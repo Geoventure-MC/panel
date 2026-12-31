@@ -56,6 +56,7 @@
             'launcher' => ['icon' => 'bi-rocket-takeoff', 'items' => [
                 ['admin.general', 'admin.general', 'bi-sliders', __('messages.sidebar.general'), true],
                 ['admin.ui', 'admin.ui', 'bi-display', __('messages.sidebar.ui'), true],
+                ['admin.ui-studio', 'admin.ui-studio*', 'bi-palette', __('messages.sidebar.ui_studio'), true],
                 ['admin.bg', 'admin.bg', 'bi-image', __('messages.sidebar.background'), true],
                 ['admin.launcher-content', 'admin.launcher-content*', 'bi-layout-text-window-reverse', __('messages.sidebar.launcher_content'), false],
                 ['admin.notifications', 'admin.notifications*', 'bi-megaphone', __('messages.sidebar.notifications'), false],

@@ -189,7 +189,9 @@ class ApiController extends Controller
             "role_data" => $roleData,
             "ignored" => $ignored,
             "whitelist" => $whitelist,
-            "whitelist_roles" => $whitelistRoles
+            "whitelist_roles" => $whitelistRoles,
+            // Apparence composée dans l'UI Studio ; null = celle d'origine. Ignorée par les launchers antérieurs.
+            "ui_layout" => \App\Models\UiLayout::published($channel),
         ];
 
         return response()->json($data, 200, [], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
