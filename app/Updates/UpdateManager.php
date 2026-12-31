@@ -282,10 +282,16 @@ class UpdateManager
 
         Log::info('UpdateManager: extraction OK, running migrations...');
 
-        Artisan::call('migrate', ['--force' => true]);
-        Artisan::call('config:clear');
-        Artisan::call('cache:clear');
-        Artisan::call('view:clear');
+        // L'ancienne version est encore en mémoire : si une bibliothèque a trop changé, ces commandes échouent.
+        // Ce n'est pas un échec de la mise à jour, FinishUpdate les refait à la page suivante avec le nouveau code.
+        try {
+            Artisan::call('migrate', ['--force' => true]);
+            Artisan::call('config:clear');
+            Artisan::call('cache:clear');
+            Artisan::call('view:clear');
+        } catch (\Throwable $e) {
+            Log::warning('UpdateManager: fin reportée à la prochaine page : ' . $e->getMessage());
+        }
 
         Log::info('UpdateManager: update complete.');
     }

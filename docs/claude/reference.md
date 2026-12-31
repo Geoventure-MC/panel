@@ -336,6 +336,10 @@ Page **super-admin** (`Admin\VersionsController`, service `App\Services\VersionD
 - Le bouton « Relire GitHub » (POST, CSRF, throttle 6/min) vide le cache court.
 - Tests : `tests/Unit/VersionDashboardTest.php` (comparaison, cache, absence de jeton, dépôt inaccessible, valeur de secours, fichier de relevés), routes ajoutées à `ModeratorRoleTest`. Exécutés le 2026-11-17 (18 tests verts) avec le PHP portable `~/tools/php` : `php vendor/bin/phpunit` avec `DB_CONNECTION=sqlite DB_DATABASE=:memory:` et un `APP_KEY` en variable d'environnement. Non vérifiés en navigateur ni contre le vrai GitHub.
 
+## Fin de mise à jour automatique (`App\Updates\FinishUpdate`, 2026-12-31)
+
+`UpdateManager` remplace les fichiers alors que l'ancienne version est en mémoire : au passage de Laravel 11 à 12, `migrate` y échoue. Le middleware global `FinishUpdate` lance donc `config:clear`, `migrate`, `view:clear` et `cache:clear` à la première page qui suit, puis note la version dans `storage/app/version-terminee`. La version vient de `package.json`. Avant de publier un changement de bibliothèque majeur : simuler la mise à jour depuis la version de production.
+
 ## UI Studio : apparence du launcher (Admin → Launcher, 2026-12-31)
 
 - Page `admin.ui-studio` (superadmin). Brouillon → canal Test → tous. Table `ui_layouts` : une ligne `brouillon`, puis une ligne par publication (`test` / `stable`) ; `data` vide = apparence d'origine. Le canal Test affiche la publication la plus récente des deux.

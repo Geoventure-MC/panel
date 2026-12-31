@@ -36,11 +36,18 @@ class UiLayout extends Model
     /** Apparence envoyée au launcher ; null = celle d'origine. Le canal Test suit le Stable tant qu'il n'a rien de plus récent. */
     public static function published(string $channel): ?array
     {
-        $row = $channel === self::TEST
-            ? static::whereIn('cible', [self::TEST, self::STABLE])->orderByDesc('id')->first()
-            : static::latestFor(self::STABLE);
+        try {
+            $row = $channel === self::TEST
+                ? static::whereIn('cible', [self::TEST, self::STABLE])->orderByDesc('id')->first()
+                : static::latestFor(self::STABLE);
 
-        return $row?->data ? LauncherLayout::normalize($row->data) : null;
+            return $row?->data ? LauncherLayout::normalize($row->data) : null;
+        } catch (\Throwable $e) {
+            // La décoration ne doit jamais empêcher le launcher de lire sa configuration (table absente, donnée abîmée).
+            report($e);
+
+            return null;
+        }
     }
 
     public static function publish(string $cible, ?array $data, ?int $userId, string $note = ''): self
