@@ -348,6 +348,15 @@ Page **super-admin** (`Admin\VersionsController`, service `App\Services\VersionD
 - Aperçu : `public/launcher-preview/` est une COPIE de `frontend/`, à refaire avec `php tools/apercu-launcher.php <frontend>` quand le launcher change. Seul `pont.js` appartient au panel.
 - Jamais masqués : Jouer, Rejoindre le serveur, Accueil, Réglages, alerte et maintenance. Couleurs illisibles : publication refusée, et le launcher les ignore aussi.
 
+## Amis et groupes du launcher (`/utils/social/*`, 2026-12-31)
+
+- Authentification : jeton Azuriom du joueur (`Authorization: Bearer`) et site (`X-Social-Site`), vérifiés par `SocialAuthService` auprès du site (cache 5 min ; site en panne : une vérification de moins d'une heure reste valable). Un profil = un site + un compte ; le launcher envoie le compte du site principal, même si l'on joue ailleurs.
+- **Présence réservée** aux amis acceptés et aux membres du groupe (`toPublicArray`). Partout ailleurs : `toCardArray` (pseudo, site, tête). Ne jamais renvoyer la présence dans une recherche, une demande ou une invitation.
+- Demandes : `pair_key` unique par paire ; refus gardé 7 jours, annulation 1 jour. Exclu d'un groupe : statut `kicked` et nouveau code. Bloquer sépare aussi du groupe.
+- Admin → Launcher → Amis et groupes (`admin.social`) : interrupteur (`options_general.social_enabled`, superadmin) et messages signalés (`social_reports`).
+- Purge quotidienne `social:purge` : messages de plus de 30 jours, groupes abandonnés, vieux refus. Elle demande le cron `schedule:run`.
+- Routes hors du groupe `web` : aucune session créée par les battements du launcher.
+
 ## Règle absolue : Tout en français (Commits, Releases, Pull Requests)
 
 - **Branche unique `main`** : Tout le développement et tous les pushs se font directement sur `main` (plus de branche `test`). Le hook `.git/hooks/post-commit` pousse automatiquement sur `origin/main` avec l'identité `Peterdu1109 <peter1109@hotmail.fr>`.

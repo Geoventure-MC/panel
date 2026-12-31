@@ -1,0 +1,31 @@
+<?php
+
+// Launcher friends and parties.
+return [
+    'sidebar' => "Friends & parties",
+    'title' => "Friends & parties",
+    'desc' => "Launcher friends, parties and messages.",
+    'state' => "Service",
+    'on' => "Enabled",
+    'off' => "Disabled",
+    'state_help' => "When off, the launcher hides friends, parties and messages. Nothing is erased.",
+    'turn_on' => "Enable",
+    'turn_off' => "Disable",
+    'enabled_ok' => "Friends and parties enabled.",
+    'disabled_ok' => "Friends and parties disabled.",
+    'count_profiles' => "Players",
+    'count_online' => "Online",
+    'count_parties' => "Parties",
+    'count_open' => "Open reports",
+    'reports' => "Reported messages",
+    'date' => "Date",
+    'author' => "Author",
+    'message' => "Message",
+    'reporter' => "Reported by",
+    'close' => "Dismiss",
+    'erase' => "Erase message",
+    'closed' => "Closed",
+    'closed_ok' => "Report closed.",
+    'erased_ok' => "Message erased, report closed.",
+    'no_report' => "No reported message.",
+];

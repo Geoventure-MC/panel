@@ -42,6 +42,11 @@
     detect_jdks: () => [],
     get_panel_url: () => ({ current: `${location.origin}/`, default: `${location.origin}/` }),
     optional_mods_state: () => ({}),
+    social_heartbeat: () => ({
+      me: { id: 1, username: 'Aperçu', site_host: location.host }, incoming_requests: [], outgoing_requests: [], blocked: [], party: null, party_invites: [], unread_dm_total: 0,
+      friends: [{ id: 2, username: 'Exemple', site_host: location.host, status: 'online', unread_count: 0 }],
+    }),
+    social_messages_get: () => ({ messages: [] }),
     launch_instance: () => { throw new Error('Aperçu : le jeu ne se lance pas ici.'); },
   };
   window.__TAURI__ = {

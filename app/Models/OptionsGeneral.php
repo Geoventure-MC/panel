@@ -29,6 +29,7 @@ class OptionsGeneral extends Model
         'sso_auto_provision',
         'min_ram',
         'max_ram',
+        'social_enabled',
     ];
 
     protected $casts = [
@@ -42,6 +43,7 @@ class OptionsGeneral extends Model
         'money_display' => 'integer',
         'min_ram' => 'integer',
         'max_ram' => 'integer',
+        'social_enabled' => 'boolean',
     ];
 }
 

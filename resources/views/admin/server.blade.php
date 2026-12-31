@@ -113,6 +113,11 @@
                                     <dt class="col-5 text-muted">{{ __('messages.server.address') }}</dt>
                                     <dd class="col-7"><code>{{ $server['address'] }}:{{ $server['port'] }}</code></dd>
 
+                                    @if(!empty($server['site_url']))
+                                        <dt class="col-5 text-muted">{{ __('messages.server.site_url') }}</dt>
+                                        <dd class="col-7 text-truncate"><a href="{{ $server['site_url'] }}" target="_blank" rel="noopener">{{ $server['site_url'] }}</a></dd>
+                                    @endif
+
                                     <dt class="col-5 text-muted">Modpack Stable</dt>
                                     <dd class="col-7">
                                         @if(!$isLoaderOn && !($server['stable_mods_count'] ?? 0))
@@ -300,6 +305,45 @@
                                             <label class="form-label mb-1 small">{{ __('messages.server.test_build') }}</label>
                                             <input type="text" name="test_loader_build_version" class="form-control form-control-sm" value="{{ $server['test_loader_build_version'] ?? '' }}" placeholder="{{ __('messages.server.test_same') }}">
                                         </div>
+                                        <div class="col-12"><hr class="my-1"><small class="text-primary fw-semibold">{{ __('messages.server.site_section') }}</small></div>
+                                        <div class="col-12">
+                                            <label class="form-label mb-1 small">{{ __('messages.server.description') }}</label>
+                                            <input type="text" name="description" class="form-control form-control-sm" value="{{ $server['description'] ?? '' }}" placeholder="ex: Cobblemon · NeoForge 1.21.1">
+                                        </div>
+                                        <div class="col-6">
+                                            <label class="form-label mb-1 small">{{ __('messages.server.site_url') }}</label>
+                                            <input type="url" name="site_url" class="form-control form-control-sm" value="{{ $server['site_url'] ?? '' }}" placeholder="https://pokeland.fr">
+                                        </div>
+                                        <div class="col-6">
+                                            <label class="form-label mb-1 small">{{ __('messages.server.azauth_url') }}</label>
+                                            <input type="url" name="azauth_url" class="form-control form-control-sm" value="{{ $server['azauth_url'] ?? '' }}" placeholder="= Site web si vide">
+                                        </div>
+                                        <div class="col-6">
+                                            <label class="form-label mb-1 small">{{ __('messages.server.news_url') }}</label>
+                                            <input type="url" name="news_url" class="form-control form-control-sm" value="{{ $server['news_url'] ?? '' }}" placeholder="= Site web si vide">
+                                        </div>
+                                        <div class="col-6">
+                                            <label class="form-label mb-1 small">{{ __('messages.server.map_url') }}</label>
+                                            <input type="url" name="map_url" class="form-control form-control-sm" value="{{ $server['map_url'] ?? '' }}" placeholder="https://map.exemple.fr">
+                                        </div>
+                                        <div class="col-12">
+                                            <label class="form-label mb-1 small">{{ __('messages.server.discord_url') }}</label>
+                                            <input type="url" name="discord_url" class="form-control form-control-sm" value="{{ $server['discord_url'] ?? '' }}" placeholder="https://discord.gg/...">
+                                        </div>
+                                        <div class="col-6">
+                                            <input type="hidden" name="allow_fallback_account" value="0">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="allow_fallback_account" value="1" id="fb-{{ $server['id'] }}" {{ !empty($server['allow_fallback_account']) ? 'checked' : '' }}>
+                                                <label class="form-check-label small" for="fb-{{ $server['id'] }}">{{ __('messages.server.allow_fallback_account') }}</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <input type="hidden" name="geoventure_features" value="0">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="geoventure_features" value="1" id="gf-{{ $server['id'] }}" {{ !empty($server['geoventure_features']) ? 'checked' : '' }}>
+                                                <label class="form-check-label small" for="gf-{{ $server['id'] }}">{{ __('messages.server.geoventure_features') }}</label>
+                                            </div>
+                                        </div>
                                         <div class="col-12 text-end">
                                             <button type="submit" class="btn btn-sm btn-success"><i class="bi bi-check-lg me-1"></i>{{ __('messages.common.save') }}</button>
                                         </div>
@@ -442,6 +486,49 @@
                                     <label class="form-check-label small" for="add-init-folder">
                                         Créer automatiquement <code>data/&lt;dossier&gt;/mods</code> et l'isoler de la racine
                                     </label>
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <hr class="my-2">
+                                <h6 class="text-primary mb-1"><i class="bi bi-globe me-1"></i>{{ __('messages.server.site_section') }}</h6>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">{{ __('messages.server.site_url') }}</label>
+                                <input type="url" name="site_url" class="form-control" placeholder="https://pokeland.fr">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">{{ __('messages.server.azauth_url') }}</label>
+                                <input type="url" name="azauth_url" class="form-control" placeholder="= Site web si vide">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">{{ __('messages.server.discord_url') }}</label>
+                                <input type="url" name="discord_url" class="form-control" placeholder="https://discord.gg/...">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">{{ __('messages.server.news_url') }}</label>
+                                <input type="url" name="news_url" class="form-control" placeholder="= Site web si vide">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">{{ __('messages.server.map_url') }}</label>
+                                <input type="url" name="map_url" class="form-control" placeholder="https://map.exemple.fr">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">{{ __('messages.server.description') }}</label>
+                                <input type="text" name="description" class="form-control" placeholder="ex: Cobblemon · NeoForge 1.21.1">
+                            </div>
+                            <div class="col-md-6">
+                                <input type="hidden" name="allow_fallback_account" value="0">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="allow_fallback_account" value="1" id="add-allow-fallback" checked>
+                                    <label class="form-check-label small" for="add-allow-fallback">{{ __('messages.server.allow_fallback_account') }}</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <input type="hidden" name="geoventure_features" value="0">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="geoventure_features" value="1" id="add-geo-features">
+                                    <label class="form-check-label small" for="add-geo-features">{{ __('messages.server.geoventure_features') }}</label>
                                 </div>
                             </div>
 

@@ -44,6 +44,17 @@
                     </div>
 
                     <div class="mb-3">
+                        <label class="form-label fw-semibold">{{ __('messages.launcher_content.instance') }}</label>
+                        <select name="instance_slug" class="form-select">
+                            <option value="">{{ __('messages.launcher_content.all_instances') }}</option>
+                            @foreach($servers ?? [] as $srv)
+                                @php $sSlug = $srv->instance_slug ?: (string) $srv->server_id; @endphp
+                                <option value="{{ $sSlug }}">{{ $srv->server_name }} ({{ $sSlug }})</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
                         <label class="form-label fw-semibold">{{ __('messages.notifications.message') }}</label>
                         <textarea name="message" class="form-control" rows="3" maxlength="500" required
                             placeholder="{{ __('messages.notifications.message_placeholder') }}"></textarea>
@@ -122,6 +133,9 @@
                                     <td style="min-width: 8rem">
                                         <div class="text-break" title="{{ $notif->message }}">{{ $notif->message }}</div>
                                         <div class="small text-body-secondary mt-1">
+                                            @if($notif->instance_slug)
+                                                <span class="badge bg-info-subtle text-info-emphasis me-1">{{ $notif->instance_slug }}</span>
+                                            @endif
                                             <i class="bi bi-hourglass-split me-1"></i>{{ __('messages.notifications.expires_at') }} : {{ $notif->expires_at ? $notif->expires_at->format('d/m/Y H:i') : '—' }}
                                         </div>
                                     </td>

@@ -73,6 +73,21 @@ class ApiController extends Controller
         $azuriomSites = OptionsAzuriom::all()->keyBy('server_id');
         $primaryAzuriom = OptionsAzuriom::where('is_primary', true)->first() ?? OptionsAzuriom::first();
 
+        $activeLinkedAz = $server ? $azuriomSites->get($server->server_id) : null;
+        $activeAzauth = $server
+            ? $server->effectiveAzauthUrl($activeLinkedAz, $primaryAzuriom, $general)
+            : OptionsServer::normalizeUrl($primaryAzuriom?->url ?? $general?->azuriom_url ?? '');
+        $activeSiteUrl = $server
+            ? $server->effectiveSiteUrl($activeLinkedAz, $primaryAzuriom, $general)
+            : $activeAzauth;
+        $activeOwnAzauth = $server ? $server->ownAzauthUrl($activeLinkedAz) : $activeAzauth;
+        $activeHasOwnSite = $server ? $server->hasOwnSite($activeLinkedAz, $primaryAzuriom, $general) : true;
+        $activeNewsUrl = $server ? $server->effectiveNewsUrl($activeLinkedAz, $primaryAzuriom, $general) : $activeSiteUrl;
+        $activeMapUrl = $server ? $server->effectiveMapUrl($general) : OptionsServer::normalizeUrl($general?->map_url ?? '');
+        $activeDiscordUrl = $server ? OptionsServer::normalizeUrl($server->discord_url) : '';
+        $activeGeoFeatures = $server ? $server->hasGeoventureFeatures() : true;
+        $activeAllowFallback = $server ? ($server->allow_fallback_account ?? true) : true;
+
         // Formater les données des rôles
         $roleData = [];
         foreach ($roles as $role) {
@@ -114,10 +129,12 @@ class ApiController extends Controller
                     : ($loader ? (bool) $loader->loader_activation : true);
                 $sType = $sEnable ? ($s->loader_type ?: ($loader?->loader_type ?: "forge")) : "vanilla";
                 $sBuild = $sEnable ? ($s->loader_build_version ?: ($loader?->loader_build_version ?: "")) : "";
+                $linkedAz = $azuriomSites->get($s->server_id);
                 return [
                     "id"         => $s->instance_slug ?: (string) $s->server_id,
                     "server_id"  => $s->server_id,
                     "name"       => $s->server_name,
+                    "description" => $s->description ?: null,
                     "ip"         => $s->server_ip,
                     "port"       => (int) $s->server_port,
                     "type"       => $s->type ?? "minecraft",
@@ -137,9 +154,15 @@ class ApiController extends Controller
                     "test_roles" => $s->test_roles_list,
                     // Toujours renvoyer une chaîne (jamais null) : le launcher
                     // plante sur azauth null (config.js getAzAuthUrl).
-                    "azauth"     => $azuriomSites->get($s->server_id)?->url
-                                    ?? $primaryAzuriom?->url
-                                    ?? ($general?->azuriom_url ?? ""),
+                    "azauth"     => $s->effectiveAzauthUrl($linkedAz, $primaryAzuriom, $general),
+                    "own_azauth" => $s->ownAzauthUrl($linkedAz),
+                    "site_url"   => $s->effectiveSiteUrl($linkedAz, $primaryAzuriom, $general),
+                    "news_url"   => $s->effectiveNewsUrl($linkedAz, $primaryAzuriom, $general),
+                    "map_url"    => $s->effectiveMapUrl($general),
+                    "discord_url" => OptionsServer::normalizeUrl($s->discord_url),
+                    "has_own_site" => $s->hasOwnSite($linkedAz, $primaryAzuriom, $general),
+                    "allow_fallback_account" => (bool) ($s->allow_fallback_account ?? true),
+                    "geoventure_features" => $s->hasGeoventureFeatures(),
                 ];
             })->values()->toArray(),
             "loader" => [
@@ -156,10 +179,17 @@ class ApiController extends Controller
             "splash" => $ui ? $ui->splash : "Ceci est du code",
             "splash_author" => $ui ? $ui->splash_author : "Riptiaz",
             "accent_color" => $ui ? $ui->accent_color : "#FFA500",
-            "azauth" => $primaryAzuriom ? $primaryAzuriom->url : ($general && $general->azuriom_url ? $general->azuriom_url : ""),
-            // Carte du monde (Dynmap). Chaîne vide si non configurée : le
-            // launcher masque simplement son bouton, il ne devine aucune URL.
-            "map_url" => ($general && $general->map_url) ? $general->map_url : "",
+            "azauth" => $activeAzauth,
+            "own_azauth" => $activeOwnAzauth,
+            "site_url" => $activeSiteUrl,
+            "news_url" => $activeNewsUrl,
+            "has_own_site" => $activeHasOwnSite,
+            "allow_fallback_account" => (bool) $activeAllowFallback,
+            "geoventure_features" => $activeGeoFeatures,
+            "social_enabled" => (bool) ($general?->social_enabled ?? true),
+            "discord_url" => $activeDiscordUrl,
+            // Carte du monde (Dynmap) propre à l'instance. Chaîne vide si non configurée.
+            "map_url" => $activeMapUrl,
             "azuriom_sites" => OptionsAzuriom::all()->map(fn($a) => [
                 'server_id'  => $a->server_id,
                 'url'        => $a->url,
@@ -181,7 +211,7 @@ class ApiController extends Controller
             "alert_activate" => $ui ? (bool)$ui->alert_activation : true,
             "alert_scroll" => $ui ? (bool)$ui->alert_scroll : true,
             "alert_msg" => $ui ? $ui->alert_msg : "Test",
-            "video_activate" => $ui ? (bool)$ui->video_activation : true,
+            "video_activate" => ($ui ? (bool)$ui->video_activation : true) && $activeGeoFeatures,
             "video_url" => $ui ? $this->extractYouTubeVideoId($ui->video_url) : "a336KPLjsZU",
             "video_type" => $ui ? $this->detectVideoType($ui->video_url) : "short",
             "email_verified" => $general ? (bool)$general->email_verified : false,

@@ -11,3 +11,6 @@ Artisan::command('inspire', function () {
 // Supervision du serveur de jeu : sonde chaque minute (cron hébergement :
 // `* * * * * php artisan schedule:run`).
 Schedule::command('geo:monitor')->everyMinute()->withoutOverlapping(5);
+
+// Amis du launcher : messages gardés 30 jours.
+Schedule::command('social:purge')->dailyAt('04:40')->withoutOverlapping(30);

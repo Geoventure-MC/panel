@@ -1,0 +1,31 @@
+<?php
+
+// Amis et groupes du launcher.
+return [
+    'sidebar' => "Amis et groupes",
+    'title' => "Amis et groupes",
+    'desc' => "Amis, groupes et messages du launcher.",
+    'state' => "Service",
+    'on' => "Activé",
+    'off' => "Désactivé",
+    'state_help' => "Coupé, le launcher n'affiche plus les amis, les groupes ni les messages. Rien n'est effacé.",
+    'turn_on' => "Activer",
+    'turn_off' => "Désactiver",
+    'enabled_ok' => "Amis et groupes activés.",
+    'disabled_ok' => "Amis et groupes désactivés.",
+    'count_profiles' => "Joueurs",
+    'count_online' => "Connectés",
+    'count_parties' => "Groupes",
+    'count_open' => "Signalements à traiter",
+    'reports' => "Messages signalés",
+    'date' => "Date",
+    'author' => "Auteur",
+    'message' => "Message",
+    'reporter' => "Signalé par",
+    'close' => "Classer",
+    'erase' => "Effacer le message",
+    'closed' => "Classé",
+    'closed_ok' => "Signalement classé.",
+    'erased_ok' => "Message effacé, signalement classé.",
+    'no_report' => "Aucun message signalé.",
+];

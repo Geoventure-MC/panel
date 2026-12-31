@@ -60,6 +60,7 @@
                 ['admin.bg', 'admin.bg', 'bi-image', __('messages.sidebar.background'), true],
                 ['admin.launcher-content', 'admin.launcher-content*', 'bi-layout-text-window-reverse', __('messages.sidebar.launcher_content'), false],
                 ['admin.notifications', 'admin.notifications*', 'bi-megaphone', __('messages.sidebar.notifications'), false],
+                ['admin.social', 'admin.social*', 'bi-people', __('social.sidebar'), false],
                 ['admin.changelog', 'admin.changelog*', 'bi-journal-text', __('messages.sidebar.changelog'), false],
                 ['admin.rpc', 'admin.rpc', 'bi-discord', __('messages.sidebar.rpc'), true],
             ]],

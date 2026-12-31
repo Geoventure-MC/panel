@@ -25,6 +25,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'superadmin' => \App\Http\Middleware\EnsureUserIsSuperAdmin::class,
             '2fa' => \App\Http\Middleware\EnsureTwoFactorPassed::class,
             'audit' => \App\Http\Middleware\AuditAdminMutations::class,
+            'social.auth' => \App\Http\Middleware\VerifyLauncherSocialToken::class,
         ]);
 
         // Endpoint télémétrie appelé par le launcher (pas de session/CSRF).
@@ -35,6 +36,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'utils/seasons/sync',
             'api/geoventure/season-archive', // alias de utils/seasons/sync (même jeton) : sans cela il répondait toujours 419
             'utils/scheduled-events/claim',
+            'utils/social/*',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

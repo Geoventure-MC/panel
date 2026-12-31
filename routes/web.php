@@ -52,6 +52,7 @@ use App\Http\Controllers\api\AchievementController;
 use App\Http\Controllers\api\AchievementUnlockController;
 use App\Http\Controllers\api\SeasonController;
 use App\Http\Controllers\api\ScheduledEventController;
+use App\Http\Controllers\api\SocialController;
 use App\Http\Controllers\Admin\LiveDashboardController;
 use App\Http\Controllers\Admin\UpdateController;
 use App\Http\Controllers\Admin\StatsController;
@@ -203,6 +204,11 @@ Route::prefix('admin')->middleware(['auth', 'admin', '2fa', 'audit'])->group(fun
     Route::post('/notifications', [AdminNotificationController::class, 'store'])->name('admin.notifications.store');
     Route::patch('/notifications/{notification}/toggle', [AdminNotificationController::class, 'toggle'])->name('admin.notifications.toggle');
     Route::delete('/notifications/{notification}', [AdminNotificationController::class, 'destroy'])->name('admin.notifications.destroy');
+
+    // Amis et groupes du launcher : interrupteur et messages signalés.
+    Route::get('/social', [\App\Http\Controllers\Admin\SocialController::class, 'index'])->name('admin.social');
+    Route::patch('/social/toggle', [\App\Http\Controllers\Admin\SocialController::class, 'toggle'])->middleware('superadmin')->name('admin.social.toggle');
+    Route::patch('/social/reports/{report}', [\App\Http\Controllers\Admin\SocialController::class, 'close'])->name('admin.social.close');
     Route::get('/game-events', [\App\Http\Controllers\AdminGameEventController::class, 'index'])->middleware('superadmin')->name('admin.game-events');
     Route::put('/game-events/{event}', [\App\Http\Controllers\AdminGameEventController::class, 'update'])->middleware('superadmin')->name('admin.game-events.update');
 
@@ -349,6 +355,35 @@ Route::prefix('utils')->middleware(['throttle:120,1,utils'])->group(function () 
 });
 // Disponibilité publique : compteur de throttle PROPRE (le tableau de bord /joueurs l'appelle à chaque chargement).
 Route::get('/utils/uptime', [\App\Http\Controllers\api\UptimeController::class, 'index'])->middleware('throttle:60,1,uptime');
+
+// Système social Nexus (amis, présence multi-instances, groupes/party, messagerie) — authentifié par jeton Azuriom.
+// Sans le groupe « web » : le launcher ne garde pas de cookie, chaque appel créerait une session.
+Route::prefix('utils/social')->withoutMiddleware('web')->middleware(['social.auth'])->group(function () {
+    Route::post('/heartbeat', [SocialController::class, 'heartbeat'])->middleware('throttle:120,1,social_hb');
+    Route::get('/search', [SocialController::class, 'search'])->middleware('throttle:60,1,social_search');
+
+    Route::post('/friends/request', [SocialController::class, 'sendFriendRequest'])->middleware('throttle:30,1,social_friend');
+    Route::post('/friends/{friendship}/accept', [SocialController::class, 'acceptFriendRequest'])->whereNumber('friendship')->middleware('throttle:30,1,social_friend');
+    Route::post('/friends/{friendship}/decline', [SocialController::class, 'declineFriendRequest'])->whereNumber('friendship')->middleware('throttle:30,1,social_friend');
+    Route::delete('/friends/{profile}', [SocialController::class, 'removeFriend'])->whereNumber('profile')->middleware('throttle:30,1,social_friend');
+    Route::post('/friends/block', [SocialController::class, 'blockUser'])->middleware('throttle:30,1,social_friend');
+    Route::delete('/friends/block/{profile}', [SocialController::class, 'unblockUser'])->whereNumber('profile')->middleware('throttle:30,1,social_friend');
+
+    Route::post('/parties', [SocialController::class, 'createParty'])->middleware('throttle:20,1,social_party');
+    Route::post('/parties/join-code', [SocialController::class, 'joinPartyByCode'])->middleware('throttle:30,1,social_party');
+    Route::post('/parties/{party}/invite', [SocialController::class, 'inviteToParty'])->whereNumber('party')->middleware('throttle:30,1,social_party');
+    Route::post('/parties/{party}/accept', [SocialController::class, 'acceptPartyInvite'])->whereNumber('party')->middleware('throttle:30,1,social_party');
+    Route::post('/parties/{party}/decline', [SocialController::class, 'declinePartyInvite'])->whereNumber('party')->middleware('throttle:30,1,social_party');
+    Route::post('/parties/{party}/leave', [SocialController::class, 'leaveParty'])->whereNumber('party')->middleware('throttle:30,1,social_party');
+    Route::post('/parties/{party}/kick', [SocialController::class, 'kickFromParty'])->whereNumber('party')->middleware('throttle:30,1,social_party');
+    Route::post('/parties/{party}/transfer', [SocialController::class, 'transferPartyLeader'])->whereNumber('party')->middleware('throttle:30,1,social_party');
+    Route::post('/parties/{party}/instance', [SocialController::class, 'updateParty'])->whereNumber('party')->middleware('throttle:30,1,social_party');
+    Route::post('/parties/{party}/launch', [SocialController::class, 'launchParty'])->whereNumber('party')->middleware('throttle:15,1,social_party');
+
+    Route::get('/messages', [SocialController::class, 'getMessages'])->middleware('throttle:120,1,social_msg_read');
+    Route::post('/messages', [SocialController::class, 'sendMessage'])->middleware('throttle:60,1,social_msg_send');
+    Route::post('/messages/{message}/report', [SocialController::class, 'reportMessage'])->whereNumber('message')->middleware('throttle:10,1,social_report');
+});
 Route::get('/data', [FileController::class, 'getFiles'])->middleware('throttle:120,1,data');
 Route::get('/api/centralcorp/community-mods', [CommunityModController::class, 'getCommunityMods']);
 Route::post('/api/geoventure/season-archive', [SeasonController::class, 'sync'])->middleware('throttle:60,1,seasonarchive');

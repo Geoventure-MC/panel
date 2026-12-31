@@ -8,6 +8,7 @@
                     <th>{{ __('messages.common.status') }}</th>
                     <th>{{ __('messages.launcher_content.sort_order') }}</th>
                     <th>{{ __('messages.launcher_content.item_title') }}</th>
+                    <th>{{ __('messages.launcher_content.instance') }}</th>
                     <th>{{ __('messages.launcher_content.icon') }}</th>
                     <th>{{ __('messages.launcher_content.url') }}</th>
                     <th>{{ __('messages.common.actions') }}</th>
@@ -25,6 +26,13 @@
                     </td>
                     <td>{{ $item->sort_order }}</td>
                     <td class="text-truncate" style="max-width:180px" title="{{ $item->title }}">{{ $item->title }}</td>
+                    <td>
+                        @if($item->instance_slug)
+                            <span class="badge bg-info-subtle text-info-emphasis">{{ $item->instance_slug }}</span>
+                        @else
+                            <span class="text-muted small">{{ __('messages.launcher_content.all_instances') }}</span>
+                        @endif
+                    </td>
                     <td>
                         @if($item->icon)
                             <i class="bi {{ $item->icon }}"></i> <code class="small">{{ $item->icon }}</code>

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
 use App\Models\OptionsLauncherContent;
+use App\Models\OptionsServer;
 use Illuminate\Http\Request;
 
 class AdminLauncherContentController extends Controller
@@ -14,31 +15,34 @@ class AdminLauncherContentController extends Controller
         $newsBanners = $items->where('section', 'news_banner')->values();
         $shortcuts   = $items->where('section', 'shortcut')->values();
         $discover    = $items->where('section', 'discover')->values();
+        $servers     = OptionsServer::orderByDesc('is_default')->orderBy('server_name')->get();
 
-        return view('admin.launcher-content', compact('newsBanners', 'shortcuts', 'discover'));
+        return view('admin.launcher-content', compact('newsBanners', 'shortcuts', 'discover', 'servers'));
     }
 
     public function store(Request $request)
     {
         $request->validate([
-            'section'    => 'required|in:news_banner,shortcut,discover',
-            'title'      => 'required|string|max:255',
-            'description'=> 'nullable|string',
-            'icon'       => 'nullable|string|max:255',
-            'image_url'  => 'nullable|url|max:255|starts_with:https://,http://',
-            'url'        => 'nullable|url|max:255|starts_with:https://,http://',
-            'sort_order' => 'nullable|integer',
+            'section'       => 'required|in:news_banner,shortcut,discover',
+            'instance_slug' => 'nullable|string|max:64|regex:/^[a-z0-9_-]+$/',
+            'title'         => 'required|string|max:255',
+            'description'   => 'nullable|string',
+            'icon'          => 'nullable|string|max:255',
+            'image_url'     => 'nullable|url|max:255|starts_with:https://,http://',
+            'url'           => 'nullable|url|max:255|starts_with:https://,http://',
+            'sort_order'    => 'nullable|integer',
         ]);
 
         $item = OptionsLauncherContent::create([
-            'section'     => $request->section,
-            'title'       => $request->title,
-            'description' => $request->description,
-            'icon'        => $request->icon,
-            'image_url'   => $request->image_url,
-            'url'         => $request->url,
-            'sort_order'  => $request->sort_order ?? 0,
-            'active'      => true,
+            'section'       => $request->section,
+            'instance_slug' => $request->filled('instance_slug') ? strtolower(trim($request->instance_slug)) : null,
+            'title'         => $request->title,
+            'description'   => $request->description,
+            'icon'          => $request->icon,
+            'image_url'     => $request->image_url,
+            'url'           => $request->url,
+            'sort_order'    => $request->sort_order ?? 0,
+            'active'        => true,
         ]);
 
         AuditLog::record('launcher_content.create', $item);
@@ -51,23 +55,25 @@ class AdminLauncherContentController extends Controller
         $item = OptionsLauncherContent::findOrFail($id);
 
         $request->validate([
-            'section'    => 'required|in:news_banner,shortcut,discover',
-            'title'      => 'required|string|max:255',
-            'description'=> 'nullable|string',
-            'icon'       => 'nullable|string|max:255',
-            'image_url'  => 'nullable|url|max:255|starts_with:https://,http://',
-            'url'        => 'nullable|url|max:255|starts_with:https://,http://',
-            'sort_order' => 'nullable|integer',
+            'section'       => 'required|in:news_banner,shortcut,discover',
+            'instance_slug' => 'nullable|string|max:64|regex:/^[a-z0-9_-]+$/',
+            'title'         => 'required|string|max:255',
+            'description'   => 'nullable|string',
+            'icon'          => 'nullable|string|max:255',
+            'image_url'     => 'nullable|url|max:255|starts_with:https://,http://',
+            'url'           => 'nullable|url|max:255|starts_with:https://,http://',
+            'sort_order'    => 'nullable|integer',
         ]);
 
         $item->update([
-            'section'     => $request->section,
-            'title'       => $request->title,
-            'description' => $request->description,
-            'icon'        => $request->icon,
-            'image_url'   => $request->image_url,
-            'url'         => $request->url,
-            'sort_order'  => $request->sort_order ?? 0,
+            'section'       => $request->section,
+            'instance_slug' => $request->filled('instance_slug') ? strtolower(trim($request->instance_slug)) : null,
+            'title'         => $request->title,
+            'description'   => $request->description,
+            'icon'          => $request->icon,
+            'image_url'     => $request->image_url,
+            'url'           => $request->url,
+            'sort_order'    => $request->sort_order ?? 0,
         ]);
 
         AuditLog::record('launcher_content.update', $item);

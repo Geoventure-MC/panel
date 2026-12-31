@@ -40,6 +40,14 @@ class OptionsServer extends Model
         'loader_activation',
         'data_folder',
         'theme_color',
+        'site_url',
+        'azauth_url',
+        'news_url',
+        'map_url',
+        'discord_url',
+        'description',
+        'allow_fallback_account',
+        'geoventure_features',
         'allowed_roles',
         'test_roles',
         'test_ip',
@@ -54,6 +62,7 @@ class OptionsServer extends Model
     protected $casts = [
         'is_default' => 'boolean',
         'loader_activation' => 'boolean',
+        'allow_fallback_account' => 'boolean',
     ];
 
     /**
@@ -128,6 +137,119 @@ class OptionsServer extends Model
             return array_values(array_filter(array_map('trim', $decoded), fn ($r) => $r !== ''));
         }
         return array_values(array_filter(array_map('trim', explode(',', $raw)), fn ($r) => $r !== ''));
+    }
+
+    /**
+     * Normalise une URL HTTP(S) ou retourne une chaîne vide.
+     */
+    public static function normalizeUrl(?string $url): string
+    {
+        $clean = trim((string) $url);
+        if ($clean === '') {
+            return '';
+        }
+        return rtrim($clean, '/');
+    }
+
+    /**
+     * Retourne l'hôte en minuscules d'une URL (sans www.).
+     */
+    public static function hostOf(?string $url): string
+    {
+        $host = strtolower((string) parse_url(trim((string) $url), PHP_URL_HOST));
+        return str_starts_with($host, 'www.') ? substr($host, 4) : $host;
+    }
+
+    /**
+     * URL AzAuth dédiée à cette instance (vide si aucun site propre n'est configuré).
+     */
+    public function ownAzauthUrl(?OptionsAzuriom $linkedAz = null): string
+    {
+        return self::normalizeUrl($this->azauth_url ?: ($linkedAz?->url ?: $this->site_url));
+    }
+
+    /**
+     * URL du site web propre à cette instance.
+     * Pour les instances secondaires sans site propre, renvoie "" afin de ne jamais
+     * afficher le site Geoventure à la place de Pokéland ou Elandor.
+     */
+    public function effectiveSiteUrl(?OptionsAzuriom $linkedAz, ?OptionsAzuriom $primaryAz, ?OptionsGeneral $general): string
+    {
+        $own = self::normalizeUrl($this->site_url ?: ($linkedAz?->url ?: $this->azauth_url));
+        if ($own !== '') {
+            return $own;
+        }
+        if ($this->is_default || strtolower((string) $this->instance_slug) === 'geoventure') {
+            return self::normalizeUrl($primaryAz?->url ?? $general?->azuriom_url ?? '');
+        }
+        return '';
+    }
+
+    /**
+     * URL AzAuth effective pour cette instance (site propre prioritaire, puis repli sur le
+     * site principal si le compte principal de repli est autorisé ou pour rétrocompatibilité).
+     */
+    public function effectiveAzauthUrl(?OptionsAzuriom $linkedAz, ?OptionsAzuriom $primaryAz, ?OptionsGeneral $general): string
+    {
+        $own = $this->ownAzauthUrl($linkedAz);
+        if ($own !== '') {
+            return $own;
+        }
+        return self::normalizeUrl($primaryAz?->url ?? $general?->azuriom_url ?? '');
+    }
+
+    /**
+     * Indique si l'instance dispose de son propre site (distinct du site principal, ou si c'est l'instance par défaut).
+     */
+    public function hasOwnSite(?OptionsAzuriom $linkedAz, ?OptionsAzuriom $primaryAz, ?OptionsGeneral $general): bool
+    {
+        $own = $this->ownAzauthUrl($linkedAz);
+        if ($own === '') {
+            return (bool) $this->is_default;
+        }
+        if ($this->is_default) {
+            return true;
+        }
+        $primaryUrl = self::normalizeUrl($primaryAz?->url ?? $general?->azuriom_url ?? '');
+        return $primaryUrl === '' || self::hostOf($own) !== self::hostOf($primaryUrl);
+    }
+
+    /**
+     * URL de base pour les actualités RSS de cette instance (vide si aucun site propre).
+     */
+    public function effectiveNewsUrl(?OptionsAzuriom $linkedAz, ?OptionsAzuriom $primaryAz, ?OptionsGeneral $general): string
+    {
+        $explicit = self::normalizeUrl($this->news_url);
+        if ($explicit !== '') {
+            return $explicit;
+        }
+        return $this->effectiveSiteUrl($linkedAz, $primaryAz, $general);
+    }
+
+    /**
+     * URL de la carte du monde propre à cette instance.
+     */
+    public function effectiveMapUrl(?OptionsGeneral $general): string
+    {
+        $explicit = self::normalizeUrl($this->map_url);
+        if ($explicit !== '') {
+            return $explicit;
+        }
+        if ($this->is_default || strtolower((string) $this->instance_slug) === 'geoventure') {
+            return self::normalizeUrl($general?->map_url ?? '');
+        }
+        return '';
+    }
+
+    /**
+     * Active les modules propres à Geoventure (Merveille, Factions, Saison, Classement, GeoCoins).
+     */
+    public function hasGeoventureFeatures(): bool
+    {
+        if ($this->geoventure_features !== null) {
+            return (bool) $this->geoventure_features;
+        }
+        return (bool) $this->is_default || strtolower((string) $this->instance_slug) === 'geoventure';
     }
 
     /**

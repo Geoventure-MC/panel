@@ -42,6 +42,17 @@
                     </div>
 
                     <div class="mb-3">
+                        <label class="form-label fw-semibold">{{ __('messages.launcher_content.instance') }}</label>
+                        <select name="instance_slug" class="form-select">
+                            <option value="">{{ __('messages.launcher_content.all_instances') }}</option>
+                            @foreach($servers ?? [] as $srv)
+                                @php $sSlug = $srv->instance_slug ?: (string) $srv->server_id; @endphp
+                                <option value="{{ $sSlug }}" {{ old('instance_slug') === $sSlug ? 'selected' : '' }}>{{ $srv->server_name }} ({{ $sSlug }})</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
                         <label class="form-label fw-semibold">{{ __('messages.launcher_content.item_title') }}</label>
                         <input type="text" name="title" class="form-control" maxlength="255" required
                             placeholder="{{ __('messages.launcher_content.item_title') }}" value="{{ old('title') }}">
@@ -161,6 +172,16 @@
                         </select>
                     </div>
                     <div class="mb-3">
+                        <label class="form-label fw-semibold">{{ __('messages.launcher_content.instance') }}</label>
+                        <select name="instance_slug" id="edit-instance_slug" class="form-select">
+                            <option value="">{{ __('messages.launcher_content.all_instances') }}</option>
+                            @foreach($servers ?? [] as $srv)
+                                @php $sSlug = $srv->instance_slug ?: (string) $srv->server_id; @endphp
+                                <option value="{{ $sSlug }}">{{ $srv->server_name }} ({{ $sSlug }})</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="mb-3">
                         <label class="form-label fw-semibold">{{ __('messages.launcher_content.item_title') }}</label>
                         <input type="text" name="title" id="edit-title" class="form-control" maxlength="255" required>
                     </div>
@@ -200,6 +221,7 @@
     function openEditModal(item) {
         document.getElementById('editForm').action = '{{ url("admin/launcher-content") }}/' + item.id;
         document.getElementById('edit-section').value = item.section;
+        document.getElementById('edit-instance_slug').value = item.instance_slug || '';
         document.getElementById('edit-title').value = item.title;
         document.getElementById('edit-description').value = item.description || '';
         document.getElementById('edit-icon').value = item.icon || '';
